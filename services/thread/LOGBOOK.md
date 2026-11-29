@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches the **Thread** network / border routers.
 See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-29 — MR5U back after power-cycle
+`/node/state` = router, 2 active routers, leader = Apple TV (router 28); all 6 tado children attached to the Apple TV router (0x7000), none on the MR5U.
+The 11-28 metric-50 route via the MR5U is still in place and works (Matter resubscribed through it).
+
 ## 2026-11-29 — MR5U offline 03:48 → tado Matter nodes offline 03:50–03:53
 Thread traffic was pinned to the MR5U on 11-28, so its outage took all Matter/Thread nodes with it (CASE timeouts). Power-cycle the MR5U.
 

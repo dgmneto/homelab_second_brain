@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **homeassistant** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-29 — Zigbee + tado entities available again
+After the MR5U power-cycle + matter-server restart: unavailable count went 171 → 0 for mqtt, 38 → 2 (TRV humidity) for matter. HA not restarted.
+
 ## 2026-11-29 — "Everything unavailable" triage
 Investigation. 171 entities unavailable since 03:48–03:53 (130 mqtt, 38 matter): MR5U coordinator/Thread BR offline (root LOGBOOK). HA itself fine.
 Per-integration count: join `unavailable.sql` output with `.storage/core.entity_registry` platform (README).

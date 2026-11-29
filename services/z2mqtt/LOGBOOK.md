@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **z2mqtt** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-29 — Recovered after MR5U power-cycle
+User power-cycled the MR5U; z2m resumed 20:38:29 on its own (systemd restart loop), devices joining, 0 delivery failures, 0 MQTT entities unavailable at 20:39.
+
 ## 2026-11-29 — Coordinator unreachable since 03:48 (investigation)
 z2m crash-looping: `Failed to init port … EHOSTUNREACH 192.168.11.121:6638` → `HOST_FATAL_ERROR`, NRestarts 2311. MR5U absent from LAN (see root
 LOGBOOK). Fix = power-cycle the MR5U; z2m reconnects by itself (systemd keeps restarting it). Afterwards watch for the frame-counter rollback (README).

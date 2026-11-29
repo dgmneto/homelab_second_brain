@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **matter** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-29 — Restarted matter-server after the MR5U outage
+MR5U offline 03:48–20:37 (root LOGBOOK). After it returned, nodes 2/3 resubscribed alone; 7/8/9/10 had hit "Node setup not completed after 30 minutes,
+giving up" (~20:20). `sudo systemctl restart matter-server` 20:45:55 → all 6 `Subscription succeeded` by 20:47; tado climate entities available in HA.
+
 ## 2026-11-28 15:35 — tado app shows no devices (Apple Home OK): Apple TV BR dead, NAT64 only on the Apple TV
 Decoded Thread network data (`/diagnostics` → `NetworkData`, no keys in it): `::/0` has-route from both 0x7000 (Apple TV) and 0xf800 (MR5U).
 **NAT64 prefix `fde9:b6c5:757:ffff::/96` only from the Apple TV** (flags 0xf0). OMR `fde9:b6c5:757::/64` from the Apple TV. SRP anycast+unicast from the Apple TV.

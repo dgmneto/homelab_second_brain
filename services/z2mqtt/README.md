@@ -120,6 +120,8 @@ Worked without re-pairing. Steps as done:
 - **z2m crash-loop with `EHOSTUNREACH 192.168.11.121:6638` = the MR5U is off the LAN** (hit 2026-11-29 03:48: ARP INCOMPLETE, Office U6IW port 1
   link still up, no MAC). HA then shows every Zigbee entity *and* the Thread/Matter ones unavailable. Not a software fault: power-cycle the MR5U
   (it is PoE-powered from `Office` port 1, passthrough). Check: `ping 192.168.11.121`; UniFi `rest/user` → mac `92:da:72:fa:b9:10` last_seen.
+  After it is back: z2m reconnects by itself (~1 min, verified 11-29). If the outage lasted > 30 min, **`sudo systemctl restart matter-server`**: it
+  has given up on the tado nodes and won't retry them (see [matter README](../matter/README.md) gotcha). Verified 11-29: 6/6 resubscribed in 80 s.
 - **Frame-counter rollback after a coordinator reboot (hit 2026-11-24, ~20 min after the restore).** The MR5U was unplugged to move to PoE; on
   reboot the radio's NWK frame counter came back **lower** than before (backup 16:48 = 24 191 859 → 17:05 = 24 191 396). Routers (and devices
   that didn't rejoin) silently drop its frames as replays: `/get` → `Delivery failed for '<nwk>'`, network-map LQI scans fail, while end devices

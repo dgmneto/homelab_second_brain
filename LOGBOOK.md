@@ -4,6 +4,12 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-29 — MR5U power-cycled by user → Zigbee + Matter recovered
+User power-cycled the SLZB-MR5U ~20:37. z2m `zigbee-herdsman started (resumed)` 20:38:29, 0 `Delivery failed` after; 0 MQTT entities unavailable by 20:39.
+Thread: MR5U back as router, all 6 tado children on the Apple TV router. matter-server resubscribed nodes 2+3 by itself but had **given up** on 7–10
+at ~20:20 (30-min limit), so ran `sudo systemctl restart matter-server` 20:45:55 → 6/6 `Subscription succeeded` by 20:47. Remaining unavailable
+are the older unrelated groups (UniFi Protect, Sonos, iPhone, pet camera, Octopus) + 2 TRV humidity sensors. z2m README runbook updated.
+
 ## 2026-11-29 — Investigation: everything unavailable in HA = SLZB-MR5U offline
 171 entities went unavailable at 03:48–03:53 GMT: all 130 MQTT (Zigbee) + the tado Matter/Thread ones. Single cause: the **SLZB-MR5U
 (`192.168.11.121`) dropped off the LAN** at 03:48 (z2m `read ETIMEDOUT`, then `EHOSTUNREACH`, 2311 restarts by 19:40; ARP INCOMPLETE,
