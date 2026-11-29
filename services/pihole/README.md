@@ -11,7 +11,7 @@ Ad-blocking DNS server for the **whole tailnet** (and the LAN, if a device point
 | DNS | `100.67.47.127:53` (tailnet), `192.168.11.21:53` (LAN), TCP+UDP |
 | Web UI | `http://100.67.47.127/admin/` (or `http://192.168.11.21/admin/`, `http://pi.hole/admin/` when using it as DNS). Plain HTTP on port 80 (tailnet is WireGuard-encrypted anyway) |
 | Upstreams | `1.1.1.1`, `1.0.0.1`, `9.9.9.9`; DNSSEC on |
-| Blocklist | StevenBlack unified hosts (~76k domains). Refreshed weekly by `pihole-gravity.timer` (Sun ~04:17) |
+| Blocklists | StevenBlack unified hosts (~82k) + **HaGeZi Multi PRO** adblock format (~239k, added 2026-11-29); ~320k unique. Refreshed weekly by `pihole-gravity.timer` (Sun ~04:17) |
 | Listening mode | `ALL` — required, tailnet clients (100.64/10) are not a "local" subnet so the default `LOCAL` refuses them. The NixOS firewall is the guard (53 + 80 open) |
 | Query logs | kept 90 days (`queryLogDeleter`) |
 | State | `/var/lib/pihole` (gravity.db, FTL db), config `/etc/pihole/pihole.toml` (generated, read-only) |
@@ -53,7 +53,12 @@ Cost: queries answered by AdGuard skip Pi-hole's log/allowlist, and `pi.hole` wo
 
 ## Gotchas
 - **StevenBlack misses most in-app ad networks** (amazon-adsystem `aps` subdomains, moloco, bidmachine,
-  appsflyer — seen 2026-11-29 on the iPhone with Pi-hole as sole DNS). Add a stronger list (HaGeZi Pro) if ads persist.
+  appsflyer — seen 2026-11-29 on the iPhone). Fixed by adding HaGeZi Pro the same day.
+- **Adding a list to `lists` in pihole.nix: `nixos-rebuild switch` alone does NOT apply it** (the setup oneshot
+  isn't re-run). After the switch: `sudo systemctl start pihole-ftl-setup` — it adds the new list + runs
+  gravity, then exits 1 because the old list already exists (`database_error`); that's expected → `sudo systemctl
+  reset-failed pihole-ftl-setup`. Verify: `sudo -u pihole $(dirname $(readlink -f /run/current-system/sw/bin/pihole-FTL 2>/dev/null || echo))/pihole-FTL sqlite3 /var/lib/pihole/gravity.db 'select id,number,address from adlist'`
+  (`pihole-FTL` is not on PATH; take the store path from `systemctl show -p ExecStart pihole-ftl`).
 - **"Still seeing ads" = a non-Pi-hole DNS server next to it.** Clients (iOS especially) do NOT treat the
   list as primary/fallback; they spread queries across all servers. An iPhone Wi-Fi "Configure DNS → Manual"
   with `192.168.11.21` + `192.168.11.1` + the router's IPv6 (`2a02:8012:882b::1`) leaks most ad lookups

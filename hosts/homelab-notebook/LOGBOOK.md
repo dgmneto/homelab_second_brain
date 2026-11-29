@@ -3,6 +3,17 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-11-29 — NixOS switch: Pi-hole HaGeZi list
+`pihole.nix` `lists` += `https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt`.
+Copied only pihole.nix to the box (backup `~/nixos/pihole.nix.bak-pre-hagezi-20261129`), switched via
+systemd-run (36 s). Switch didn't add the list → `systemctl start pihole-ftl-setup` (added list ID 2, gravity
+rebuilt, exit 1 on the existing StevenBlack list as expected) + `reset-failed`. Verified: adlist 1 = 81,684,
+adlist 2 = 238,865, gravity 320,549 unique; via `dig @127.0.0.1` amazon-adsystem aps, moloco, bidmachine,
+app-ads-services, appsflyersdk → `0.0.0.0`; example.com resolves; pihole-ftl/HA/hermes/tailscaled active.
+
+Also synced repo `home-automation.nix` to the box (box had the deployed `command_line` integration line
+from 2026-11-28 that wasn't committed). Remaining repo↔box drift: hermes.nix only.
+
 ## 2026-11-26 — Deploy: pytapo 3.4.31 → 3.4.32
 Box vs repo diff: only that change (+ known hermes.nix drift). Box backup `home-automation.nix.bak-pre-pytapo32-20261126`. systemd-run switch OK
 (50 s); HA restarted 13:09:57, z2m not restarted.

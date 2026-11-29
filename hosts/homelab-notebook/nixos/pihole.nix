@@ -14,6 +14,12 @@
         url = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
         description = "Steven Black's unified adlist";
       }
+      {
+        # Added 2026-11-29: StevenBlack misses most in-app ad networks (amazon-adsystem aps,
+        # moloco, bidmachine, appsflyer). Adblock syntax (||domain^) is native in Pi-hole v6.
+        url = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt";
+        description = "HaGeZi Multi PRO";
+      }
     ];
     settings = {
       dns = {

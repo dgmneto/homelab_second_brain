@@ -4,6 +4,14 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-29 — Added HaGeZi Multi PRO blocklist
+`pihole.nix` `lists` += `https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt`.
+Copied only pihole.nix to the box (backup `~/nixos/pihole.nix.bak-pre-hagezi-20261129`), switched via
+systemd-run (36 s). Switch didn't add the list → `systemctl start pihole-ftl-setup` (added list ID 2, gravity
+rebuilt, exit 1 on the existing StevenBlack list as expected) + `reset-failed`. Verified: adlist 1 = 81,684,
+adlist 2 = 238,865, gravity 320,549 unique; via `dig @127.0.0.1` amazon-adsystem aps, moloco, bidmachine,
+app-ads-services, appsflyersdk → `0.0.0.0`; example.com resolves; pihole-ftl/HA/hermes/tailscaled active.
+
 ## 2026-11-29 — Investigation: ads persist with Pi-hole-only DNS on iPhone
 Phone (`192.168.11.138`) now sends everything to Pi-hole: last 20 min 1451 queries, 403 blocked (28%).
 Remaining ads are in-app ad networks NOT on StevenBlack, allowed by Pi-hole: `*.aps.amazon-adsystem.com`,
