@@ -121,7 +121,7 @@ Gotchas (verified 2026-10-28):
 
 ## Tailnet DNS = Pi-hole
 The tailnet's global nameserver is meant to be [pihole](../pihole/README.md) on homelab-notebook
-(`100.67.47.127`, admin console → DNS → Override DNS servers) — ad blocking on phones on any network.
+(`100.67.47.127`, plus AdGuard `94.140.14.14` as ad-blocking fallback; admin console → DNS → Override DNS servers) — ad blocking on phones on any network.
 The servers' `--accept-dns=false` keeps them off it. Setup steps + trade-offs in the pihole README.
 
 ## `*.intern.dgmneto.com` from outside

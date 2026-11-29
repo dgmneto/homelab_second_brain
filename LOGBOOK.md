@@ -4,6 +4,12 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-29 — DNS fallback: public ad-blocking resolver (AdGuard)
+User wants a fallback for Pi-hole. A second Pi-hole on casaos was started (`services/pihole` compose,
+host network, :53/:8053) and then **removed** at the user's request (container, dir and image deleted,
+nothing committed in the compose repo; :53 free again). Decision: fallback = AdGuard DNS `94.140.14.14`
+(blocks ads too, so iOS spreading queries across servers doesn't leak). README updated with the settings.
+
 ## 2026-11-29 — Investigation: "still seeing ads" on LAN iPhone
 Phone Wi-Fi DNS was Manual: `192.168.11.21`, `192.168.11.1`, `2a02:8012:882b::1`. Verified Pi-hole fine
 (pihole-ftl active, gravity rebuilt today 04:34, `dig @127.0.0.1 doubleclick.net` → `0.0.0.0`). FTL db last

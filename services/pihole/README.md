@@ -43,9 +43,13 @@ Private DNS = *Off* or *Automatic* (a named Private DNS provider bypasses Pi-hol
 Servers deliberately opt out: casaos and homelab-notebook run `--accept-dns=false`, so they keep the router's
 DNS and Pi-hole can't loop to itself or take the homelab down with it.
 
-**Trade-off:** with only Pi-hole as global nameserver, if homelab-notebook is down, tailnet devices lose DNS
-while Tailscale is connected (disconnect Tailscale to recover). Adding a public resolver as a second
-global nameserver gives fallback but lets some queries skip the blocking.
+**Fallback (no downtime) = a public *ad-blocking* resolver, not a plain one.** Clients don't honour
+primary/secondary order (iOS spreads queries), so a plain public fallback (1.1.1.1, router) leaks ads.
+Chosen 2026-11-29 (user wants public fallback, *not* a second Pi-hole): **AdGuard DNS** `94.140.14.14` /
+`94.140.15.15` (IPv6 `2a10:50c0::ad1:ff`) next to Pi-hole — queries that land there are still ad-blocked.
+- LAN device manual DNS: `192.168.11.21`, `94.140.14.14` (nothing else).
+- Tailscale admin → DNS → global nameservers: `100.67.47.127` + `94.140.14.14`, Override DNS servers on.
+Cost: queries answered by AdGuard skip Pi-hole's log/allowlist, and `pi.hole` won't resolve via it.
 
 ## Gotchas
 - **"Still seeing ads" = a non-Pi-hole DNS server next to it.** Clients (iOS especially) do NOT treat the
