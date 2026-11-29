@@ -2,6 +2,13 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-11-29 — Investigation: "still ads — is it Tailscale?"
+No: since 07:00 every phone query reached Pi-hole from LAN `192.168.11.138`; zero from its tailnet IP
+`100.102.49.41` (iphone183). After the HaGeZi reload (10:14) moloco/amazon-adsystem/adsmoloco are status 1
+(gravity-blocked). Only stragglers: `bm-ads.io`, `aax-events-cell02-cf.eu-central.3px.axp.amazon-adsystem.com`
+answered with status 17 (stale cache, pre-reload). FTL status codes: 1 gravity, 2 forwarded, 3 cache,
+16 special domain, 17 stale cache. Remaining visible ads = app-cached creatives / first-party ads.
+
 ## 2026-11-29 — Added HaGeZi Multi PRO blocklist
 `pihole.nix` `lists` += `https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt`.
 Copied only pihole.nix to the box (backup `~/nixos/pihole.nix.bak-pre-hagezi-20261129`), switched via
