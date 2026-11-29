@@ -2,6 +2,15 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-11-29 — Root cause: Tailscale global nameserver missing (no Pi-hole off home Wi-Fi)
+Proved Pi-hole itself is correct: of 330 domains the iPhone resolved via Pi-hole since 10:15, 0 are on HaGeZi
+Pro (230,523 `||domain^` entries checked, parent-domain matching). Home blocking 40–47%/h (19–20h).
+Bug: `tailscale dns status` (cloud node) → "no resolvers configured" — tailnet has no global nameserver, so
+with Tailscale on and off home Wi-Fi the phone uses carrier DNS. Pi-hole saw the iPhone's tailnet IP only
+10-28→10-30 and 11-28 23:33–23:55; today 12–19h (away) ~9 queries/h total. Proton VPN "fixes" it because
+iOS runs one VPN at a time and Proton's NetShield blocks. Fix is in the admin console (user): DNS → global
+nameserver `100.67.47.127` (+ `94.140.14.14` fallback) + Override DNS servers. READMEs updated.
+
 ## 2026-11-29 — Investigation: "no ads with Proton VPN on"
 Allowed (non-Apple) queries from the phone since 10:15 are dominated by Instagram/Facebook (`*.c10r.instagram.com`,
 `*.c10r.facebook.com`), YouTube (`youtubei.googleapis.com`, googlevideo) and Amazon — all first-party ad

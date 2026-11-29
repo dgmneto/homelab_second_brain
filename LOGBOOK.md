@@ -4,6 +4,15 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-29 — Root cause: Tailscale global nameserver missing (no Pi-hole off home Wi-Fi)
+Proved Pi-hole itself is correct: of 330 domains the iPhone resolved via Pi-hole since 10:15, 0 are on HaGeZi
+Pro (230,523 `||domain^` entries checked, parent-domain matching). Home blocking 40–47%/h (19–20h).
+Bug: `tailscale dns status` (cloud node) → "no resolvers configured" — tailnet has no global nameserver, so
+with Tailscale on and off home Wi-Fi the phone uses carrier DNS. Pi-hole saw the iPhone's tailnet IP only
+10-28→10-30 and 11-28 23:33–23:55; today 12–19h (away) ~9 queries/h total. Proton VPN "fixes" it because
+iOS runs one VPN at a time and Proton's NetShield blocks. Fix is in the admin console (user): DNS → global
+nameserver `100.67.47.127` (+ `94.140.14.14` fallback) + Override DNS servers. READMEs updated.
+
 ## 2026-11-29 — MR5U power-cycled by user → Zigbee + Matter recovered
 User power-cycled the SLZB-MR5U ~20:37. z2m `zigbee-herdsman started (resumed)` 20:38:29, 0 `Delivery failed` after; 0 MQTT entities unavailable by 20:39.
 Thread: MR5U back as router, all 6 tado children on the Apple TV router. matter-server resubscribed nodes 2+3 by itself but had **given up** on 7–10

@@ -123,6 +123,10 @@ Gotchas (verified 2026-10-28):
 The tailnet's global nameserver is meant to be [pihole](../pihole/README.md) on homelab-notebook
 (`100.67.47.127`, plus AdGuard `94.140.14.14` as ad-blocking fallback; admin console → DNS → Override DNS servers) — ad blocking on phones on any network.
 The servers' `--accept-dns=false` keeps them off it. Setup steps + trade-offs in the pihole README.
+**Verified 2026-11-29: NOT configured** — `tailscale dns status` on a cloud-session node shows
+"Resolvers: (no resolvers configured)". Pi-hole's log shows the iPhone (`100.102.49.41`) using it via the
+tailnet only 2026-10-28→10-30 (and briefly 11-28), so the setting was removed/never saved. Check it from any
+cloud session with `tailscale dns status` (global nameservers appear under "Resolvers").
 
 ## `*.intern.dgmneto.com` from outside
 No split DNS needed: the names are in **public** DNS (Cloudflare) as CNAME → `intern.dgmneto.com` →

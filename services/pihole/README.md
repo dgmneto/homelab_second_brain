@@ -30,6 +30,8 @@ Settings are **read-only** from the UI (`misc.readOnly`, module default) — cha
 and redeploy. Allow/deny-listing individual domains in the UI still works (that's gravity.db, not toml).
 
 ## Phones / any device on every network (Tailscale DNS)
+> Status 2026-11-29: **not set** in the admin console (see tailscale README) — off home Wi-Fi the iPhone gets no blocking.
+> iOS runs one VPN at a time: Proton VPN on = Tailscale off (Proton's NetShield blocks instead).
 Done in the **Tailscale admin console → DNS** (one-time, tailnet-wide):
 1. *Nameservers → Global nameservers → Add nameserver → Custom* → `100.67.47.127`.
 2. Enable **Override DNS servers** (aka "Override local DNS") so devices use it instead of whatever
