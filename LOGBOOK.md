@@ -4,6 +4,13 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-29 — Investigation: "still seeing ads" on LAN iPhone
+Phone Wi-Fi DNS was Manual: `192.168.11.21`, `192.168.11.1`, `2a02:8012:882b::1`. Verified Pi-hole fine
+(pihole-ftl active, gravity rebuilt today 04:34, `dig @127.0.0.1 doubleclick.net` → `0.0.0.0`). FTL db last
+24h: `192.168.11.138` 16.7k queries / 2.1k blocked, tailnet `100.102.49.41` 798/393. Cause: router + IPv6
+router as extra DNS servers bypass Pi-hole. Advised: keep only `192.168.11.21`; Private Relay / in-app ads
+(YouTube/Instagram) not DNS-blockable. No config change. Gotcha added to README.
+
 ## 2026-11-28 — tado app shows no devices: the Apple TV BR isn't forwarding (Tailscale still on it)
 Test with the MR5U's Thread off: 0/6 tado reachable through the Apple TV. The MR5U carries HA's traffic; Apple Home uses the Apple TV's own radio. The tado app needs the Apple TV's NAT64
 (the only one in the mesh) → broken. MR5U re-enabled, HA 6/6. The user must remove Tailscale from the Apple TV and restart it. Details: services/matter LOGBOOK + README.

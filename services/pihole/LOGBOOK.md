@@ -2,6 +2,13 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-11-29 — Investigation: "still seeing ads" on LAN iPhone
+Phone Wi-Fi DNS was Manual: `192.168.11.21`, `192.168.11.1`, `2a02:8012:882b::1`. Verified Pi-hole fine
+(pihole-ftl active, gravity rebuilt today 04:34, `dig @127.0.0.1 doubleclick.net` → `0.0.0.0`). FTL db last
+24h: `192.168.11.138` 16.7k queries / 2.1k blocked, tailnet `100.102.49.41` 798/393. Cause: router + IPv6
+router as extra DNS servers bypass Pi-hole. Advised: keep only `192.168.11.21`; Private Relay / in-app ads
+(YouTube/Instagram) not DNS-blockable. No config change. Gotcha added to README.
+
 ## 2026-10-28 — Installed on homelab-notebook
 New `nixos/pihole.nix` (pihole-ftl + pihole-web, StevenBlack list, upstreams 1.1.1.1/1.0.0.1/9.9.9.9,
 DNSSEC, listeningMode ALL, port 80, weekly `pihole-gravity.timer`), imported in `flake.nix`. UI password

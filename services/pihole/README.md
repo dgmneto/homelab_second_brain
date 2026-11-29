@@ -48,6 +48,16 @@ while Tailscale is connected (disconnect Tailscale to recover). Adding a public 
 global nameserver gives fallback but lets some queries skip the blocking.
 
 ## Gotchas
+- **"Still seeing ads" = a non-Pi-hole DNS server next to it.** Clients (iOS especially) do NOT treat the
+  list as primary/fallback; they spread queries across all servers. An iPhone Wi-Fi "Configure DNS → Manual"
+  with `192.168.11.21` + `192.168.11.1` + the router's IPv6 (`2a02:8012:882b::1`) leaks most ad lookups
+  through the UDR (2026-11-29). Use **only** Pi-hole (`192.168.11.21` on LAN). Also bypasses: iCloud Private
+  Relay (Safari DNS goes via Apple), named Private DNS/DoH in browsers, and ads served from the same domain as
+  content (YouTube, Instagram) — DNS can't block those at all.
+- No `dig`/`sqlite3` on the box: `nix-shell -p dnsutils --run 'dig +short @127.0.0.1 doubleclick.net'`;
+  per-client counts: `sudo nix-shell -p sqlite --run "sqlite3 -readonly /var/lib/pihole/pihole-FTL.db < q.sql"`
+  (pipe the SQL via a file — nested quoting over ssh breaks). The box itself resolves via the router (`getent`
+  shows real ad IPs there — expected, `--accept-dns=false`).
 - **Re-running `pihole-ftl-setup.service` fails** (`database_error`) — it re-adds the already-present list.
   It's a one-shot at boot; gravity still gets built. Don't use it to refresh lists — use
   `sudo systemctl start pihole-gravity` (or `sudo -u pihole pihole -g`).
