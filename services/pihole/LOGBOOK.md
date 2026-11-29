@@ -2,6 +2,13 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-11-29 — Investigation: "no ads with Proton VPN on"
+Allowed (non-Apple) queries from the phone since 10:15 are dominated by Instagram/Facebook (`*.c10r.instagram.com`,
+`*.c10r.facebook.com`), YouTube (`youtubei.googleapis.com`, googlevideo) and Amazon — all first-party ad
+delivery, not DNS-blockable. Few unblocked third-party ad/click hosts: `bm-ads.io`, `*.tq-tungsten.com`,
+`kmtrak.com`, `trakmatik.com`, `performtrx.com`. Proton VPN difference is likely NetShield + a foreign exit IP
+(different/fewer ads), not Pi-hole failing. Asked user which app. No change.
+
 ## 2026-11-29 — Investigation: "still ads — is it Tailscale?"
 No: since 07:00 every phone query reached Pi-hole from LAN `192.168.11.138`; zero from its tailnet IP
 `100.102.49.41` (iphone183). After the HaGeZi reload (10:14) moloco/amazon-adsystem/adsmoloco are status 1
