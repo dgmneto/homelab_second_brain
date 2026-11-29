@@ -52,6 +52,8 @@ Chosen 2026-11-29 (user wants public fallback, *not* a second Pi-hole): **AdGuar
 Cost: queries answered by AdGuard skip Pi-hole's log/allowlist, and `pi.hole` won't resolve via it.
 
 ## Gotchas
+- **StevenBlack misses most in-app ad networks** (amazon-adsystem `aps` subdomains, moloco, bidmachine,
+  appsflyer — seen 2026-11-29 on the iPhone with Pi-hole as sole DNS). Add a stronger list (HaGeZi Pro) if ads persist.
 - **"Still seeing ads" = a non-Pi-hole DNS server next to it.** Clients (iOS especially) do NOT treat the
   list as primary/fallback; they spread queries across all servers. An iPhone Wi-Fi "Configure DNS → Manual"
   with `192.168.11.21` + `192.168.11.1` + the router's IPv6 (`2a02:8012:882b::1`) leaks most ad lookups

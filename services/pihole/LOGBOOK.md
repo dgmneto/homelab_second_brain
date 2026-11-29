@@ -2,6 +2,13 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-11-29 — Investigation: ads persist with Pi-hole-only DNS on iPhone
+Phone (`192.168.11.138`) now sends everything to Pi-hole: last 20 min 1451 queries, 403 blocked (28%).
+Remaining ads are in-app ad networks NOT on StevenBlack, allowed by Pi-hole: `*.aps.amazon-adsystem.com`,
+`*.dsp-api.moloco.com`/`adsmoloco.com`, `*.bidmachine.io`, `app-ads-services.com`,
+`app-analytics-services.com`, `appsflyersdk.com`. Fix = a stronger blocklist (e.g. HaGeZi Pro) in
+`pihole.nix`; offered to user, not deployed. `mask.icloud.com` is blocked (Private Relay off on this net).
+
 ## 2026-11-29 — DNS fallback: public ad-blocking resolver (AdGuard)
 User wants a fallback for Pi-hole. A second Pi-hole on casaos was started (`services/pihole` compose,
 host network, :53/:8053) and then **removed** at the user's request (container, dir and image deleted,
