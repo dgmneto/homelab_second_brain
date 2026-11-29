@@ -117,6 +117,9 @@ Worked without re-pairing. Steps as done:
 - `sed` with `#` as the delimiter fails on Nix comments. Use `perl -0pi -e 's|…|…|'`.
 - Last-seen per device from the box: [`tools/lastseen.py`](tools/lastseen.py) (`database.db` `lastSeen`; only flushed periodically/on
   stop, so use MQTT traffic for "right now").
+- **z2m crash-loop with `EHOSTUNREACH 192.168.11.121:6638` = the MR5U is off the LAN** (hit 2026-11-29 03:48: ARP INCOMPLETE, Office U6IW port 1
+  link still up, no MAC). HA then shows every Zigbee entity *and* the Thread/Matter ones unavailable. Not a software fault: power-cycle the MR5U
+  (it is PoE-powered from `Office` port 1, passthrough). Check: `ping 192.168.11.121`; UniFi `rest/user` → mac `92:da:72:fa:b9:10` last_seen.
 - **Frame-counter rollback after a coordinator reboot (hit 2026-11-24, ~20 min after the restore).** The MR5U was unplugged to move to PoE; on
   reboot the radio's NWK frame counter came back **lower** than before (backup 16:48 = 24 191 859 → 17:05 = 24 191 396). Routers (and devices
   that didn't rejoin) silently drop its frames as replays: `/get` → `Delivery failed for '<nwk>'`, network-map LQI scans fail, while end devices

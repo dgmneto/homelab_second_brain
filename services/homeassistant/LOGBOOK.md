@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **homeassistant** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-29 — "Everything unavailable" triage
+Investigation. 171 entities unavailable since 03:48–03:53 (130 mqtt, 38 matter): MR5U coordinator/Thread BR offline (root LOGBOOK). HA itself fine.
+Per-integration count: join `unavailable.sql` output with `.storage/core.entity_registry` platform (README).
+
 ## 2026-11-26 — tapo_control pytapo 3.4.32; smlight (SLZB-06M) entry removed
 HACS had updated tapo_control to 7.2.15 (pins pytapo==3.4.32): DependencyError at boot. Bumped the Nix override (version + hash from PyPI's sdist
 sha256), deployed 13:09. Verified: no pytapo/DependencyError after restart, 128/154 pet-camera states non-unavailable in the 2 min after boot.

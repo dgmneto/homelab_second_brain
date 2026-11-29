@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **z2mqtt** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-29 — Coordinator unreachable since 03:48 (investigation)
+z2m crash-looping: `Failed to init port … EHOSTUNREACH 192.168.11.121:6638` → `HOST_FATAL_ERROR`, NRestarts 2311. MR5U absent from LAN (see root
+LOGBOOK). Fix = power-cycle the MR5U; z2m reconnects by itself (systemd keeps restarting it). Afterwards watch for the frame-counter rollback (README).
+
 ## 2026-11-27 — Entry Hall/Ligths still dead after the IEEE restore (investigation)
 08:05: nothing received from `0x44e2f8fffe22af6c` since 11-24 16:47: no reports, no `Accepting joining`. Every `set` fails `Delivery failed for '50001'`.
 Before the migration it rejoined by itself every 1–2 days (`Accepting joining` 11-10…11-23, LQI 92–152). It has been unstable since the Hall/Thermostat router was removed 11-10.

@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches the **Thread** network / border routers.
 See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-29 — MR5U offline 03:48 → tado Matter nodes offline 03:50–03:53
+Thread traffic was pinned to the MR5U on 11-28, so its outage took all Matter/Thread nodes with it (CASE timeouts). Power-cycle the MR5U.
+
 ## 2026-11-28 — Apple TV BR stopped forwarding (Tailscale on tvOS); traffic pinned to MR5U
 The Apple TV was still the Thread leader, and the MR5U a router (`/node` 2 routers, partition unchanged). The Apple TV advertised the OMR route but looped inbound packets back to
 UniFi. Temporary metric-50 route on homelab-notebook via the MR5U (`fe80::90da:72ff:fefa:b910`). Details: matter LOGBOOK. Shows the second BR's value: HA

@@ -111,6 +111,7 @@ Home Assistant — central home-automation hub. Integrates Zigbee devices (via M
 ## Quirks / runbook
 - **"Lots of entities unavailable" — list them first, by time** (no HA token needed; read-only on the recorder DB):
   `ssh claude@homelab-notebook 'cat > /tmp/q.sql; sudo nix-shell -p sqlite --run "sqlite3 -readonly /var/lib/hass/home-assistant_v2.db < /tmp/q.sql"' < services/homeassistant/tools/unavailable.sql`
+  Group by integration: join the entity ids with `jq -r ".data.entities[]|\"\(.entity_id) \(.platform)\"" .storage/core.entity_registry`.
   (feed SQL via a file: quoting it inline through ssh + nix-shell breaks). Entities that went unavailable at the
   same minute share a cause; e.g. all tado° climate entities at once = Thread/Matter, see
   [matter README runbook](../matter/README.md).

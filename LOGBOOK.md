@@ -4,6 +4,14 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-29 — Investigation: everything unavailable in HA = SLZB-MR5U offline
+171 entities went unavailable at 03:48–03:53 GMT: all 130 MQTT (Zigbee) + the tado Matter/Thread ones. Single cause: the **SLZB-MR5U
+(`192.168.11.121`) dropped off the LAN** at 03:48 (z2m `read ETIMEDOUT`, then `EHOSTUNREACH`, 2311 restarts by 19:40; ARP INCOMPLETE,
+no ping/80/6638/8080). UniFi: client `92:da:72:fa:b9:10` last seen 04:09–04:14 UTC on `Office` (U6IW) port 1 "PoE Out + Data", which still
+shows link up at 100 Mbps with no MAC learned → MR5U hung/brown-out, not a network problem. Thread died with it because the 11-28 fix pinned
+Thread traffic to the MR5U. Other unavailable groups are older/unrelated (Sonos/UniFi Protect/iPhone since 11-28 HA restart + DNS timeouts).
+No change made; needs an MR5U power-cycle (PoE re-seat or PoE cycle of Office port 1).
+
 ## 2026-11-29 — Investigation: "still ads — is it Tailscale?"
 No: since 07:00 every phone query reached Pi-hole from LAN `192.168.11.138`; zero from its tailnet IP
 `100.102.49.41` (iphone183). After the HaGeZi reload (10:14) moloco/amazon-adsystem/adsmoloco are status 1
