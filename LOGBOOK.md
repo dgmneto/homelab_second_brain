@@ -14,7 +14,8 @@ on homelab-notebook (avahi is there since the OTBR module). The Office TRV was r
 | connected, subnets off, DNS off, no exit node | 5/5, 0 % |
 | + Use Tailscale subnets | 5/5, 0 % (casaos advertises only IPv4 subnets) |
 | + Use Tailscale DNS | **6/6** (incl. node 11), 0 %; also 6/6 via the laptop BR; all HA nodes subscribed |
-Next: exit node. Side finding: casaos keeps only one RIO route into Thread (the last advertiser wins), so its path flips between the BRs.
+| + exit node (a friend's server in Brazil), "Allow local network access" off | **6/6, 0 %** |
+**Couldn't reproduce:** no Tailscale setting broke the Apple TV's LAN→Thread forwarding in this fresh state (Apple TV just re-plugged, the laptop as leader and its OMR prefix in use). Earlier failures (11-28, today 19:58–22:18) had the Apple TV as leader publishing `fde9:b6c5:757::/64`, after hours of uptime. Can't see the exit-node choice from the tailnet (the friend's node isn't visible to tag:claude). Side finding: casaos keeps only one RIO route into Thread (the last advertiser wins), so its path flips between the BRs.
 
 ## 2026-11-30 — Apple TV unplugged: laptop OTBR failover verified; Office TRV re-pair via tado
 The user is re-pairing the Office TRV (node 9, which dropped from HA at 21:59) in the tado app; two attempts failed while the Apple TV was up. Logs: the device at `0x6c03` with NoAck storms was the
