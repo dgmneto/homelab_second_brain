@@ -17,6 +17,8 @@ Python Matter Server — bridges Matter/Thread devices to Home Assistant over a 
 
 ## Commissioned devices (server truth 2026-11-10)
 All tado° X, Matter-over-Thread via the Apple TV BR, commissioned 2026-11-09 by multi-admin share (tado app → HA).
+**Re-pair gotcha (2026-11-30):** after a factory reset + re-pair, HA attaches the new node to the **same device** (matched by serial), so the device carries both node sets; the old entities stay `unavailable` and the dashboard keeps pointing at them. Fix: remove the old node from matter-server (ws `remove_node`, with HA stopped), delete the old `…-<old node hex>-MatterNodeDevice…` entities + identifier from `.storage`, repoint the dashboard.
+
 Re-dump any time with [`tools/nodes.py`](tools/nodes.py) (matter-server websocket, read-only).
 
 | Node | HA device (area) | Model | fw | climate entity |
@@ -25,7 +27,7 @@ Re-dump any time with [`tools/nodes.py`](tools/nodes.py) (matter-server websocke
 | 3 | Hall Thermostat (Entry hall) | Smart Thermostat X | 1.4.289 | `climate.smart_thermostat_x` |
 | 7 | Guest Room TRV (Guest room) | Smart Radiator Thermostat X | 1.4.289 | `climate.smart_radiator_thermostat_x` |
 | 8 | Small Room TRV (Little room) | Smart Radiator Thermostat X | 1.4.289 | `climate.little_room_small_room_trv` |
-| 9 | Office TRV (Office) | Smart Radiator Thermostat X | 1.4.289 | `climate.smart_radiator_thermostat_x_2` |
+| **11** | Office TRV (Office) | Smart Radiator Thermostat X | 1.4.289 | `climate.office_office_trv` (node 9 until the 2026-11-30 factory reset + re-pair) |
 | 10 | Loft Bedroom TRV (Loft bedroom) | Smart Radiator Thermostat X | **1.0** | `climate.loft_bedroom_loft_bedroom_trv` |
 
 Node IDs 4–6 were burned by failed attempts (4: `0x7E` "NOC for a fabric that already exists" = device already on
@@ -109,7 +111,7 @@ are disabled by the integration.
 Matched by area plus timing. **Removed from z2m, and their HA automations deleted, 2026-11-10** (see the homeassistant README); table kept for history.
 | New (Matter node) | Old z2m device (friendly name, IEEE) | Status at 00:35, before removal |
 |---|---|---|
-| Office TRV (9) | `Office/TRV Valve` AVATTO TS0601 `0xa4c138c24997bf89` | still reporting (battery) |
+| Office TRV (11, was 9) | `Office/TRV Valve` AVATTO TS0601 `0xa4c138c24997bf89` | still reporting (battery) |
 | Small Room TRV (8) | `Little Room/TRV Valve` AVATTO TS0601 `0xa4c138568aeec433` | still reporting |
 | Guest Room TRV (7) | `Guest Bedroom/TRV Valve` AVATTO TS0601 `0xa4c138cc9ea0e43d` | still reporting |
 | Loft Bedroom TRV (10) | `Loft Bedroom/TRV Valve` AVATTO TS0601 `0xa4c13868ef0d6c52` | still reporting (LQI 84) |

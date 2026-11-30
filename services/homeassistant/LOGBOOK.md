@@ -3,6 +3,12 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **homeassistant** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Office TRV: stale node 9 removed, dashboard repointed to node 11
+The user factory-reset and re-paired the Office TRV with every controller; it is HA **node 11** (Thread host `16CDB531E0C282AC`). HA put node 11 on the same device as node 9
+(the serial matched). With HA stopped: matter-server ws `remove_node` 9 (removed; RemoveFabric failed as expected, since the device was reset). Then deleted node 9's 8 entities and its
+identifier from `.storage` (backups `*.bak-pre-node9-20261130`), and changed the dashboard's `climate.smart_radiator_thermostat_x_2` (2 refs) → `climate.office_office_trv`.
+Verified: the device has only the node 11 entities; no dashboard reference is missing; `climate.office_office_trv` = heat. A sweep with the Apple TV's exit node off: 6/6 at 0 % via the Apple TV and the laptop BR.
+
 ## 2026-11-30 — otbr integration → laptop OTBR
 `.storage/core.config_entries` otbr `url` `http://192.168.11.121:8080` → `http://127.0.0.1:8081` (HA stopped; backup `.bak-pre-otbr-20261130`). No otbr errors after the restart.
 

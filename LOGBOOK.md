@@ -4,6 +4,12 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Office TRV: stale node 9 removed, dashboard repointed to node 11
+The user factory-reset and re-paired the Office TRV with every controller; it is HA **node 11** (Thread host `16CDB531E0C282AC`). HA put node 11 on the same device as node 9
+(the serial matched). With HA stopped: matter-server ws `remove_node` 9 (removed; RemoveFabric failed as expected, since the device was reset). Then deleted node 9's 8 entities and its
+identifier from `.storage` (backups `*.bak-pre-node9-20261130`), and changed the dashboard's `climate.smart_radiator_thermostat_x_2` (2 refs) → `climate.office_office_trv`.
+Verified: the device has only the node 11 entities; no dashboard reference is missing; `climate.office_office_trv` = heat. A sweep with the Apple TV's exit node off: 6/6 at 0 % via the Apple TV and the laptop BR.
+
 ## 2026-11-30 — Apple TV + Tailscale: controlled A/B test (in progress)
 Method: from casaos, temporary `/128` routes for each tado address via the Apple TV link-local `fe80::189f:c96:5398:f346`, 10 pings each, routes removed
 right after (script pattern: `ip -6 route add <addr>/128 via <atv ll> dev enp3s0 metric 1`). casaos has no tcpdump. Addresses come from `avahi-browse -rpt _matter._tcp`
