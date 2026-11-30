@@ -73,6 +73,7 @@ hacks** (a route-pin timer was added and removed on 2026-11-30 at their request)
 - The Claude built-in browser pane keeps its own HA session: the user must sign in **in the pane**, not in their Chrome.
 
 ## Unplugging / moving the SLZB-MR5U (done 2026-11-24, moved to PoE)
+> **Since 2026-11-30 the `:8080` steps below are obsolete** (on-device OTBR off). Now: `systemctl stop zigbee2mqtt otbr-agent otbr-rcp-bridge` → move → `systemctl start otbr-rcp-bridge zigbee2mqtt` (the bridge Upholds the agent; the dataset persists in `/var/lib/thread`).
 It is now **both** the Zigbee coordinator and a Thread router/BR. Graceful order:
 `ssh homelab-notebook sudo systemctl stop zigbee2mqtt` → `curl -X PUT -H 'Content-Type: application/json' -d '"disable"' http://192.168.11.121:8080/node/state`
 (its Thread children re-attach to the Apple TV) → unplug/move → after it answers on `:8080` (~1 min, same DHCP IP) → `-d '"enable"'` (router again in ~40 s,
