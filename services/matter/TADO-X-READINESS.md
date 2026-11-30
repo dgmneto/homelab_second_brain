@@ -1,5 +1,7 @@
 # tado° X (Matter-over-Thread) — network readiness audit
 
+> **2026-11-30:** the LAN interface is now `lan0` (USB dongle). Read `enp2s0` below as `lan0`, including in the ip6tables commands.
+
 **Date:** 2026-11-06 (read-only audit, cloud agent via Tailscale SSH as `claude`). **Scope:** network + Matter/Thread
 infrastructure only — says nothing about heating wiring, boiler or valve compatibility.
 Nothing was changed, restarted, installed or commissioned. No Thread credentials (PSKc, network key, active dataset,

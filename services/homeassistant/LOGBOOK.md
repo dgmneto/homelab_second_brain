@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **homeassistant** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — `core.network` adapters → `lan0`
+New USB NIC on homelab-notebook. With HA stopped, `configured_adapters` `["enp2s0"]` → `["lan0"]`, then the box rebooted. No matter errors after boot; ha.intern → 200.
+
 ## 2026-11-29 — Zigbee + tado entities available again
 After the MR5U power-cycle + matter-server restart: unavailable count went 171 → 0 for mqtt, 38 → 2 (TRV humidity) for matter. HA not restarted.
 

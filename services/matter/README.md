@@ -6,11 +6,11 @@ Python Matter Server — bridges Matter/Thread devices to Home Assistant over a 
 > `ws://192.168.11.21:5580/ws` (HA's matter entry points here). State `/var/lib/private/matter-server` (DynamicUser),
 > PAA certs `/var/cache/private/matter-server/certs`, logs `journalctl -u matter-server`. **Must run with
 > `--vendorid=65521`** (the fabric's admin was created under 0xFFF1; the module default 4939 crashes it).
-> `--primary-interface=enp2s0`, firewall 5580/tcp + 5353/udp. 0 devices at the move (fabric kept); **6 tado° X nodes since 2026-11-09**, see "Commissioned devices" below. casaos container removed; pre-move copy `/footage/services/matter/data.bak-pre-move-20261030`.
+> `--primary-interface=lan0`, firewall 5580/tcp + 5353/udp. 0 devices at the move (fabric kept); **6 tado° X nodes since 2026-11-09**, see "Commissioned devices" below. casaos container removed; pre-move copy `/footage/services/matter/data.bak-pre-move-20261030`.
 > **Thread (2026-11-24): two border routers** — Apple TV (leader) + **SLZB-MR5U `192.168.11.121`** (OTBR, joined 2026-11-24); network, BRs, OTBR REST API and quality measurements: [../thread](../thread/README.md). (Was, 2026-11-06: the only Thread border router is the **Apple TV 4K gen 3 `192.168.11.236`** (Apple network
 > `MyHome1662126353`, OMR `fde9:b6c5:757::/64`); HA holds the Apple dataset since 2026-11-10 (iOS-app sync; on 11-06 it held none). CHIP operational
 > UDP port is **ephemeral** (e.g. 47870) and not opened in the NixOS firewall — see the tado° X audit
-> [TADO-X-READINESS.md](TADO-X-READINESS.md) for the staged (log → accept) UDP rule scoped to `enp2s0` + `fde9:b6c5:757::/64` and the reusable mDNS/RA
+> [TADO-X-READINESS.md](TADO-X-READINESS.md) for the staged (log → accept) UDP rule scoped to `lan0` + `fde9:b6c5:757::/64` and the reusable mDNS/RA
 > diagnostics + firewall drift check in [tools/](tools/). **Gotcha:** `systemctl show -p MainPID matter-server` is the
 > start-script wrapper; the socket owner is its child: use the unit's cgroup PIDs with `sudo ss -uapn` (no `avahi`/`tcpdump` on the box; they run on HA's own python + zeroconf).
 > Below the device table = the old casaos setup.
@@ -45,7 +45,7 @@ are disabled by the integration.
   resubscribe. No firewall involvement (the ICMP answer comes from the router, so pings never reach the mesh).
   **Repeat 2026-11-28 (Tailscale back on the Apple TV), now with 2 BRs:** a partial outage, because homelab-notebook load-balances (ECMP) the OMR route
   over the Apple TV and the MR5U. Nodes hashed to the Apple TV looped (4/6 unavailable in HA), the rest worked. **Stopgap that restored all 6 in HA
-  in about 2 min:** `sudo ip -6 route add fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev enp2s0 metric 50` (pin to the MR5U; not persistent,
+  in about 2 min:** `sudo ip -6 route add fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev lan0 metric 50` (pin to the MR5U; not persistent,
   gone at reboot) + `sudo systemctl restart matter-server`. Remove it (`sudo ip -6 route del fde9:b6c5:757::/64 metric 50`) once Tailscale is off the Apple TV.
   The stopgap fixes **HA only**: Apple Home and the **tado app** reach the devices through the Apple TV, so they show "no devices" until its VPN is off.
   Quick check: `tailscale status | grep apple-tv`. Any state other than `offline` means its VPN is up.
@@ -61,7 +61,7 @@ are disabled by the integration.
      `BFABFD88F60E01A6-…` `_matter._tcp` records are visible even while down: the SRP lease is cached by the BR, so
      **seeing the record ≠ reachable**.
   3. `ping -6 fde9:b6c5:757:0:<iid>` for those addresses. 100 % loss from homelab-notebook **and casaos** while
-     `ping -6 fe80::67:28bc:f5ae:b3b6%enp2s0` works = traffic dies at/behind the Apple TV, not in HA or the NixOS firewall
+     `ping -6 fe80::67:28bc:f5ae:b3b6%lan0` works = traffic dies at/behind the Apple TV, not in HA or the NixOS firewall
      (replies to our pings are ESTABLISHED and accepted).
   4. `tools/ra.py`. On 11-11 the UniFi (MAC `78:45:58:b1:a5:7d`) sent its RA from **`2a02:8012:882b::1`, not link-local**
      (on 11-06 it was `fe80::7a45:58ff:feb1:a57d`; that neighbour is now FAILED). RFC 4861 hosts drop the router part, so

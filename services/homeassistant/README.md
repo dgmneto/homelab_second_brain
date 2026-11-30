@@ -9,7 +9,7 @@ Home Assistant — central home-automation hub. Integrates Zigbee devices (via M
 >   Logs `journalctl -u home-assistant`. Restart: `sudo systemctl restart home-assistant` (~20 s; no LSIO permission pass).
 > - **`http:` settings live in `.storage/http`, not YAML** (HA migrated them; YAML `trusted_proxies` is ignored). Trusted:
 >   `192.168.11.13/32` (casaos host IP = nginxIntern NATed via the docker bridge), `192.168.14.34/32`, `172.21.0.83/32`.
-> - `.storage/core.network` `configured_adapters = ["enp2s0"]` (don't let it pick `tailscale0`).
+> - `.storage/core.network` `configured_adapters = ["lan0"]` (was `enp2s0` until the 2026-11-30 USB-dongle switch) (don't let it pick `tailscale0`).
 > - Broker `mosquitto` → `127.0.0.1` (`/etc/hosts`), Matter `ws://192.168.11.21:5580/ws`.
 > - Python deps come from Nix: a new integration (even a discovery flow) can fail with `No module named …` until its domain
 >   is in `extraComponents` (custom components: `extraPackages`). pip is skipped.

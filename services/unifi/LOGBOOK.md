@@ -2,6 +2,10 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-11-30 — First API write: homelab-notebook reservation moved to the USB dongle MAC
+`PUT rest/user/<old _id>` `{"use_fixedip":false}` (MAC `08:8f:c3:96:1a:67`), then `PUT rest/user/<new _id>` `{"use_fixedip":true,"fixed_ip":"192.168.11.21",
+"network_id":<Default>,"name":"homelab-notebook"}` (MAC `ec:1a:c3:3f:13:17`). Both returned `rc: ok`, and the box took .21 when it rebooted. Added `-X METHOD <path> <body>` to `tools/unifi.sh`.
+
 ## 2026-11-11 — What the new UniFi "Matter" tab is
 Investigation only. It came with Network 11.0.99 (overnight auto-update): Thread/Matter monitoring that pairs into devices as an
 extra fabric; not a controller or BR. Not configured (no settings keys, v2 matter/thread endpoints 404). Recommended leaving it off

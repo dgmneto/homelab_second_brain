@@ -79,7 +79,7 @@ Top gotchas (detail in the host READMEs):
   secrets; `rest/setting` returns the device SSH password in clear). See [services/unifi](services/unifi/README.md).
 - **homelab-notebook**: key exists only in 1Password — if it's locked you are locked out (no fallback),
   and the Bash sandbox can't reach the agent socket (disable sandbox for ssh/op). Its NixOS flake is
-  **in this repo** at `hosts/homelab-notebook/nixos/`; `git diff` before every deploy. Hermes on it
+  **in this repo** at `hosts/homelab-notebook/nixos/`; `git diff` before every deploy. LAN NIC is a **USB dongle named `lan0`** since 2026-11-30 (`enp2s0` is dead/unplugged; the router reservation is bound to MAC — see host README). Hermes on it
   pushes to this repo, so `git pull --rebase` before editing. On the tailnet too
   (`homelab-notebook`, `tag:server`, Tailscale SSH): cloud sessions reach it as `claude` (passwordless
   sudo) without the 1Password key.

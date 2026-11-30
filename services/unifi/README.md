@@ -19,7 +19,9 @@ UniFi OS 6.0.x), cloud-managed via unifi.ui.com. Site `default` ("Default"). Fac
 - **Gotcha — secrets in responses:** `api/s/default/rest/setting` (key `mgmt`) returns the **device SSH username/password
   in clear**, plus API tokens; `connectivity` returns the mesh PSK; `wlanconf` returns `x_passphrase`. Never write raw
   dumps into the repo/logbooks; the helper redacts `x_*`/`*passw*`/`*token*`/`*psk*` by default.
-- Only GETs have been used. Writes through the connector are possible but untested — ask the user first.
+- **Writes work** through the connector (verified 2026-11-30): `unifi.sh -X PUT <path> '<json>'`. Ask the user first.
+  DHCP reservation = `rest/user/<_id>` with `{"use_fixedip":true,"fixed_ip":"…","network_id":"<Default _id from rest/networkconf>"}`;
+  find `_id` in `rest/user` (by `mac`) or in `stat/sta` (`user_id`). Clear the old client's `use_fixedip` first, or the IP clashes.
 
 ## Topology (2026-11-11)
 
@@ -32,7 +34,7 @@ UniFi OS 6.0.x), cloud-managed via unifi.ui.com. Site `default` ("Default"). Fac
 | **Tv unit** | USW Flex Mini | 192.168.11.51 | **Main Switch port 1 ↔ Flex port 1 at 100 Mbps** (see below) |
 | Front garden camera | G6 Turret (Protect) | 192.168.11.14 | — |
 
-Wired clients of interest: `casaos` `.13` → Office port 3 (1 G); `homelab-notebook` `.21` → Office port 4 (1 G);
+Wired clients of interest: `casaos` `.13` → Office port 3 (1 G); `homelab-notebook` `.21` → Office port 4 (1 G; USB dongle MAC `ec:1a:c3:3f:13:17` since 2026-11-30, reservation moved from `08:8f:c3:96:1a:67`);
 **Apple TV "Living-Room"** `.236` (MAC `c4:f7:c1:12:02:5f`) → Tv unit port 5 (1 G, DHCP, no reservation).
 Main Switch ports 6/7 carry the `WAN` VLAN 2 (ISP handoff via the switch).
 

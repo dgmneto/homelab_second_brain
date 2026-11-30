@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **matter** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — primary-interface `enp2s0` → `lan0`
+homelab-notebook now uses a USB Ethernet dongle (named `lan0`). `enp2s0` is down. While the box sat on `.159`, HA's matter entry (`ws://192.168.11.21:5580`)
+was unreachable. After the reservation move + reboot the log shows "Using 'lan0' as primary interface", subscriptions succeeded, and `:5580` answers 200 on .21.
+
 ## 2026-11-29 — Restarted matter-server after the MR5U outage
 MR5U offline 03:48–20:37 (root LOGBOOK). After it returned, nodes 2/3 resubscribed alone; 7/8/9/10 had hit "Node setup not completed after 30 minutes,
 giving up" (~20:20). `sudo systemctl restart matter-server` 20:45:55 → all 6 `Subscription succeeded` by 20:47; tado climate entities available in HA.

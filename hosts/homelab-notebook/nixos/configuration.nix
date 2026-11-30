@@ -13,6 +13,14 @@ in
   # Network
   networking.hostName = "homelab-notebook";
   networking.networkmanager.enable = true;
+  # LAN NIC since 2026-11-30: USB AX88179B dongle (cdc_ncm). Pin its name by MAC so it
+  # doesn't depend on the USB port (kernel name was enp0s21f0u1c2). matter-server and HA's
+  # .storage/core.network reference "lan0". Built-in enp2s0 (r8169) is unplugged.
+  # The router's DHCP reservation for 192.168.11.21 is on this MAC.
+  systemd.network.links."10-lan0" = {
+    matchConfig.MACAddress = "ec:1a:c3:3f:13:17";
+    linkConfig.Name = "lan0";
+  };
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [ 22 ];

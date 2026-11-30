@@ -3,6 +3,14 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-11-30 — LAN NIC → USB dongle (`lan0`), NixOS switch + reboot
+New NIC: AX88179B USB 3 dongle (`cdc_ncm`, MAC `ec:1a:c3:3f:13:17`, kernel name `enp0s21f0u1c2`), Office port 4, 1 Gbps. Built-in `enp2s0` is unplugged.
+It first came up on DHCP `.159`, then `.21` after the UniFi reservation move. `configuration.nix`: `systemd.network.links."10-lan0"` (MAC → `lan0`).
+`home-automation.nix`: matter `primary-interface = "lan0"`. Box backups `*.bak-pre-lan0-20261130`. Diff before deploy: only the known
+hermes.nix drift. Switch via systemd-run (1m26s). Stopped HA, `.storage/core.network` `configured_adapters` → `["lan0"]`, rebooted (~4 min down).
+After the reboot: `lan0` 192.168.11.21, every service active. `pihole-ftl-setup` failed again at boot (known quirk); it exits 1 even when rerun,
+so I ran `reset-failed`, and the system state is `running`. `homelab-backup` started by hand → OK.
+
 ## 2026-11-29 — NixOS switch: Pi-hole HaGeZi list
 `pihole.nix` `lists` += `https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt`.
 Copied only pihole.nix to the box (backup `~/nixos/pihole.nix.bak-pre-hagezi-20261129`), switched via

@@ -4,6 +4,15 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — homelab-notebook moved to a USB Ethernet dongle; .21 reservation + `lan0` name
+The user plugged in a USB Ethernet dongle (ASIX AX88179B, `cdc_ncm`, MAC `ec:1a:c3:3f:13:17`). The link itself was fine (1 Gbps, 0 errors), but the box
+got `192.168.11.159`: the `.21` reservation was on the old NIC's MAC. That broke HA → matter-server (`ws://.21:5580`), the ha/z2m/hermes `*.intern`
+proxies, LAN Pi-hole DNS and the backup to casaos (`nbbackup` key is `from="192.168.11.21"`, so Permission denied). Fixes, with the user's OK:
+moved the UniFi reservation to the new MAC through the cloud connector (first write; `unifi.sh` now takes `-X PUT <path> <json>`). Added a
+MAC-matched link rule naming the dongle `lan0`. Pointed matter-server `primary-interface` and HA `core.network` at `lan0`. Deployed and rebooted.
+Verified: `lan0` holds .21, 1000 Mb/s; all services active; matter subscriptions OK; HA/z2m 200 and hermes 302 via nginxIntern; Pi-hole answers
+and blocks from casaos; homelab-backup and hermes→casaos SSH work. Docs updated (host/unifi/matter/HA READMEs, notes/lan-ipv6.md).
+
 ## 2026-11-29 — Root cause: Tailscale global nameserver missing (no Pi-hole off home Wi-Fi)
 Proved Pi-hole itself is correct: of 330 domains the iPhone resolved via Pi-hole since 10:15, 0 are on HaGeZi
 Pro (230,523 `||domain^` entries checked, parent-domain matching). Home blocking 40–47%/h (19–20h).

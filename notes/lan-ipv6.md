@@ -40,7 +40,7 @@ IPv6), no custom allow rules ([services/unifi](../services/unifi/README.md)). No
 IPv6-capable network outside the LAN (e.g. phone on mobile data): connect to `[<host v6>]:22/8123/53` → must fail.
 
 Check quickly: `ip -6 addr show scope global | grep 'inet6 2'` and `curl -6 -s -o /dev/null -w '%{http_code}' https://ipv6.google.com`.
-RA dump: `sudo nix shell nixpkgs#ndisc6 -c rdisc6 -w 3000 -r 3 enp2s0` (on homelab-notebook).
+RA dump: `sudo nix shell nixpkgs#ndisc6 -c rdisc6 -w 3000 -r 3 lan0` (on homelab-notebook).
 
 ## 2026-11-11 — UniFi RA now sourced from a GUA (broken)
 `tools/ra.py` (services/matter/tools): the UniFi (`78:45:58:b1:a5:7d`) advertises `2a02:8012:882b::/64`, router lifetime 1800 s,
