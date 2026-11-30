@@ -3,6 +3,11 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **matter** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Nodes 7 + 10 down again: Tailscale on the Apple TV, and the reboot dropped the route pin
+After the homelab-notebook reboots (USB NIC swap), the Guest Room (7) and Loft (10) TRVs failed with `Unable to establish CASE session`. `tailscale status`
+shows `apple-tv` online, and `ip -6 route` shows the ECMP route over both BRs with no metric-50 pin. Fix (not applied; the agent's permission was denied):
+turn Tailscale off on the Apple TV (the real fix), or re-add the README stopgap pin + `systemctl restart matter-server`.
+
 ## 2026-11-30 — primary-interface `enp2s0` → `lan0`
 homelab-notebook now uses a USB Ethernet dongle (named `lan0`). `enp2s0` is down. While the box sat on `.159`, HA's matter entry (`ws://192.168.11.21:5580`)
 was unreachable. After the reservation move + reboot the log shows "Using 'lan0' as primary interface", subscriptions succeeded, and `:5580` answers 200 on .21.

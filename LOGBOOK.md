@@ -4,6 +4,16 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Investigation: which HA devices need attention
+Read-only, from `.storage` registries + the latest recorder state per entity, grouped by device (python via `nix-shell -p python3`; the box has no `jq`).
+- **Guest Room TRV (node 7) and Loft Bedroom TRV (node 10) are fully unavailable.** matter-server logs `Unable to establish CASE session`. The Apple TV
+  is still online on Tailscale, and the ECMP pin to the MR5U from 11-28 is gone (today's reboots wiped it), so the 11-28 cause is back. Re-adding the pin was blocked
+  by the session's permission classifier. It's left for the user, see services/matter LOGBOOK.
+- Sonos Beam "Living Room": unavailable since 2026-11-28 15:11, and absent from UniFi `stat/alluser` (166 clients), so it's probably powered off or disconnected.
+- Expected or cosmetic: Small Room TRV frozen ep-1 humidity sensor (known, delete it); Tapo C225 PTZ buttons; iPhone motion sensors; Octopus saving
+  sessions; the cast TV is off. The UDR's Protect storage/recording sensors and 9 Front Garden camera entities are unavailable (not investigated).
+  Three stale HACS `restart_required` repairs are still active (dismiss them in Settings → Repairs).
+
 ## 2026-11-30 — homelab-notebook moved to a USB Ethernet dongle; .21 reservation + `lan0` name
 The user plugged in a USB Ethernet dongle (ASIX AX88179B, `cdc_ncm`, MAC `ec:1a:c3:3f:13:17`). The link itself was fine (1 Gbps, 0 errors), but the box
 got `192.168.11.159`: the `.21` reservation was on the old NIC's MAC. That broke HA → matter-server (`ws://.21:5580`), the ha/z2m/hermes `*.intern`

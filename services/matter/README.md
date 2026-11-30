@@ -46,7 +46,7 @@ are disabled by the integration.
   **Repeat 2026-11-28 (Tailscale back on the Apple TV), now with 2 BRs:** a partial outage, because homelab-notebook load-balances (ECMP) the OMR route
   over the Apple TV and the MR5U. Nodes hashed to the Apple TV looped (4/6 unavailable in HA), the rest worked. **Stopgap that restored all 6 in HA
   in about 2 min:** `sudo ip -6 route add fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev lan0 metric 50` (pin to the MR5U; not persistent,
-  gone at reboot) + `sudo systemctl restart matter-server`. Remove it (`sudo ip -6 route del fde9:b6c5:757::/64 metric 50`) once Tailscale is off the Apple TV.
+  gone at reboot, e.g. 2026-11-30 the reboot for the NIC swap dropped it and nodes 7+10 went down again) + `sudo systemctl restart matter-server`. Remove it (`sudo ip -6 route del fde9:b6c5:757::/64 metric 50`) once Tailscale is off the Apple TV.
   The stopgap fixes **HA only**: Apple Home and the **tado app** reach the devices through the Apple TV, so they show "no devices" until its VPN is off.
   Quick check: `tailscale status | grep apple-tv`. Any state other than `offline` means its VPN is up.
   **The tado app needs the Apple TV specifically:** the only NAT64 prefix in the Thread network data is the Apple TV's (the MR5U doesn't provide NAT64), and the tado app
