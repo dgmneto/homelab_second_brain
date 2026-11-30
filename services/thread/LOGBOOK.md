@@ -3,6 +3,12 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches the **Thread** network / border routers.
 See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Investigation: MR5U in RCP mode + host OTBR for NAT64
+The SMLIGHT UI offers radio mode "Matter over Thread" (RCP, the OTBR runs on a host) next to the current "Thread+OTBR on device". homelab-notebook's nixpkgs has
+`services.openthread-border-router` (options: radio.{url,device,baudRate,flowControl,extraDevices,urlQueryString}, backboneInterfaces, rest, web, extraArgs…) and the
+package `openthread-border-router-0-unstable-2025-06-12`, built with `OTBR_NAT64`, `OTBR_DNS_UPSTREAM_QUERY`, `OTBR_BORDER_ROUTING`, `OTBR_SRP_ADVERTISING_PROXY` = TRUE.
+So a host OTBR on the laptop could provide NAT64. Not done; awaiting the user's decision.
+
 ## 2026-11-30 — Can the tado devices reach the internet without the Apple TV's NAT64? No
 The OMR prefix is a ULA, so it isn't internet-routable over native IPv6. tado cloud hostnames have no AAAA records (via DoH), so IPv6-only can't reach them. The UniFi API shows no NAT64/DNS64 feature.
 NAT64 has to come from a Thread BR: today the Apple TV, or a tado Bridge X.

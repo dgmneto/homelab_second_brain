@@ -4,6 +4,9 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Investigation: remote OTBR on homelab-notebook for NAT64
+Feasible: nixpkgs' OTBR module/package has NAT64 compiled in, and the MR5U supports RCP mode. Details in services/thread/LOGBOOK. No change made.
+
 ## 2026-11-30 — Investigation: internet for Thread devices without the Apple TV
 No: the OMR prefix is a ULA, tado cloud is IPv4-only (no AAAA), and the UDR has no NAT64. Details in services/thread.
 
