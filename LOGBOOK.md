@@ -4,6 +4,13 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Thread: SLZB-MR5U made the primary BR for HA (permanent route pin)
+The user pointed out that the MR5U is the dedicated BR, so routing through it isn't a temporary stopgap. New NixOS `thread-route-pin` service + 30 s timer
+(`home-automation.nix`): pins `fde9:b6c5:757::/64` via the MR5U link-local at metric 50 while its OTBR `/node/state` is router/leader, and unpins otherwise.
+Deployed (box backup `home-automation.nix.bak-pre-threadpin-20261130`; diff before deploy: only the known hermes.nix drift), then restarted matter-server.
+All 6 nodes `Subscription succeeded`; all 6 `climate.*` entities `heat` in HA (Guest + Loft back). No change to the Thread network or pairings.
+Docs: the thread README now has a "primary BR" section; the matter runbook stopgap was replaced by the pin.
+
 ## 2026-11-30 — Rack case (homelab-notebook): fan raised 6.5 mm
 Fan now sits a fan height higher, bottom level with the board top. The west floating lid posts are shortened to clear it. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
 

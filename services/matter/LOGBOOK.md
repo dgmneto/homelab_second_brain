@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **matter** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Route pin made permanent; nodes 7 + 10 back
+`thread-route-pin.timer` deployed (see the thread LOGBOOK). After `systemctl restart matter-server`, nodes 2/3/7/8/9/10 all `Subscription succeeded` within 2 min.
+
 ## 2026-11-30 — Nodes 7 + 10 down again: Tailscale on the Apple TV, and the reboot dropped the route pin
 After the homelab-notebook reboots (USB NIC swap), the Guest Room (7) and Loft (10) TRVs failed with `Unable to establish CASE session`. `tailscale status`
 shows `apple-tv` online, and `ip -6 route` shows the ECMP route over both BRs with no metric-50 pin. Fix (not applied; the agent's permission was denied):

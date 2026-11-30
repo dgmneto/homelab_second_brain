@@ -163,6 +163,36 @@ in
       # conntrack won't pass them. (Operational traffic is outbound UDP, fine.)
       networking.firewall.allowedUDPPorts = [ 5353 ];
 
+      # Thread: the SLZB-MR5U is our primary border router for LAN -> Thread traffic.
+      # Both BRs advertise the OMR prefix, so the kernel load-balances (ECMP) over them.
+      # When the Apple TV's forwarding breaks (Tailscale on tvOS: 2026-11-11, 11-28, 11-30),
+      # every tado hashed to it goes unavailable. Pin the prefix to the MR5U with a
+      # lower metric. The ECMP RA route stays underneath as a fallback. The timer drops
+      # the pin while the MR5U's Thread isn't router/leader, so HA isn't sent into a dead
+      # BR during an MR5U reboot. The Thread network itself is untouched (no re-pairing).
+      # See services/thread/README.md.
+      systemd.services.thread-route-pin = {
+        description = "Pin the Thread OMR route to the SLZB-MR5U border router";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        path = [ pkgs.iproute2 pkgs.curl pkgs.coreutils ];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          prefix=fde9:b6c5:757::/64          # OMR prefix (services/thread/README.md)
+          gw=fe80::90da:72ff:fefa:b910       # MR5U link-local (EUI-64 of 92:da:72:fa:b9:10)
+          state=$(curl -s -m 5 http://192.168.11.121:8080/node/state | tr -d '"' || true)
+          case "$state" in
+            router|leader) ip -6 route replace "$prefix" via "$gw" dev lan0 metric 50 ;;
+            *) echo "MR5U thread state '$state': unpinning"
+               ip -6 route del "$prefix" via "$gw" dev lan0 metric 50 2>/dev/null || true ;;
+          esac
+        '';
+      };
+      systemd.timers.thread-route-pin = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = { OnBootSec = "30s"; OnUnitActiveSec = "30s"; AccuracySec = "5s"; };
+      };
+
       # A power cut mid-write (2026-11-15) truncated chip.json at 4096 bytes. matter-server
       # then "reset" it: a new root CA and fabric, 0 nodes, and every tado showed
       # unavailable until the file was restored from the casaos backup. Guard it: keep a

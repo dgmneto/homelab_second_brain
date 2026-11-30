@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-11-30 — Deploy: thread-route-pin service/timer
+`home-automation.nix`: new oneshot `thread-route-pin` + timer (OnBootSec/OnUnitActiveSec 30 s). systemd-run switch succeeded; the timer is active, and the route
+`fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev lan0 metric 50` is present. matter-server restarted by hand.
+
 ## 2026-11-30 — Rack case: fan raised by its own height
 User feedback from the test print: fan sat too low. `FAN_Z0` is now the board top, so the fan's bottom is level with the board top (was top-flush), Z 26.1-32.6. That's +6.5 mm. Fan posts grow to match; the west-wall exhaust slots follow automatically. The SW floating lid post then hit the fan, so `FLOAT_POST_H` 10 -> 8 (45 deg wedge 7 + 1 straight; bottom tip Z 33.7, 1.1 mm over the fan; assert relaxed to POST + 1). That leaves about 4.5 mm of screw bite at the pilot. Rebuilt everything (`tray_rig.stl` carries it). Checked in a SW-corner render: fan on its pins, post clear. Not printed yet.
 

@@ -8,7 +8,7 @@ Not a host service: it lives on the border routers below. HA/matter-server reach
 | Network name | `MyHome1662126353` (created by Apple Home) |
 | Channel / PAN ID | **25** / `0x92ea` (same 2.4 GHz channel as the Zigbee network on the SLZB-06M, z2m `channel: 25`) |
 | Mesh-local prefix | `fd78:ebf6:9d69:4da2::/64` |
-| OMR prefix (LAN-routable) | `fde9:b6c5:757::/64`, published by the Apple TV (leader) |
+| OMR prefix (LAN-routable) | `fde9:b6c5:757::/64`, published by the Apple TV (leader); HA reaches it **via the MR5U** (route pin, see below) |
 | Credentials (dataset TLV) | HA `/var/lib/hass/.storage/thread.datasets`, source `iOS-app` (synced 2026-11-10 from the HA Companion app), = HA's preferred dataset. **Never print or commit it**; [`tools/push_dataset.py`](tools/push_dataset.py) pipes it straight to an OTBR. |
 
 ## Border routers (since 2026-11-24)
@@ -23,9 +23,17 @@ The SLZB-MR5U exposes the **OTBR REST API at `http://192.168.11.121:8080`** (no 
 network diagnostics: every router's route table, child table, MAC counters). `/node/ba-state`, `/node/neighbors` → 404.
 Web UI `http://192.168.11.121/` (Mode page = radio modes). mDNS: `_slzb-06._tcp` and `_meshcop._udp` "SLZB-MR5U".
 
-With two BRs, LAN hosts get the OMR route from both RAs. On homelab-notebook NetworkManager merges them into an **ECMP
-route** (`fde9:b6c5:757::/64 proto ra metric 105 pref low`, nexthops MR5U + Apple TV), so ~half of HA→tado packets enter
-the mesh via the MR5U and take one extra Thread hop to the Apple TV.
+**The SLZB-MR5U is the primary BR for LAN → Thread traffic (since 2026-11-30, by design: it's the dedicated BR).** Both BRs advertise
+the OMR prefix in their RAs, and on homelab-notebook NetworkManager merges them into an ECMP route (`proto ra metric 105`, nexthops MR5U +
+Apple TV). So when the Apple TV's forwarding breaks (Tailscale on tvOS), every device hashed to it goes unavailable in HA. NixOS
+`thread-route-pin.timer` (in `home-automation.nix`, every 30 s) therefore installs
+`fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev lan0 metric 50`. It **removes** the pin while the MR5U's `/node/state` isn't
+`router`/`leader`, so the ECMP route takes over during an MR5U reboot. Check: `ip -6 route | grep -A3 ^fde9` (first line = the pin) and
+`journalctl -u thread-route-pin`. Traffic enters the mesh at the MR5U and takes one Thread hop to a device's parent (mostly the Apple TV).
+That works even when the Apple TV's LAN-side forwarding is broken.
+**What "primary" can't cover:** the Thread *leader* role (elected, unrelated to forwarding; the Apple TV holds it, and that's fine),
+sleepy devices' choice of parent, and **NAT64**, which only the Apple TV provides. The tado app and Apple Home still need the Apple TV
+healthy, so keep Tailscale off it. If the OMR prefix or the MR5U's MAC ever changes, update the two literals in that unit.
 
 ## Gotchas (learned 2026-11-24)
 - **Enabling "Thread+OTBR running on device" makes the OTBR form its OWN network** (`OpenThread-ESP`, ext PAN

@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches the **Thread** network / border routers.
 See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — MR5U = primary BR for LAN→Thread
+homelab-notebook now pins the OMR route to the MR5U (`thread-route-pin.timer`) instead of using ECMP over both BRs. Reason: Tailscale on the Apple TV breaks its forwarding,
+and today's reboots had wiped the manual pin, so nodes 7 and 10 went down. Thread network, leader and pairings are unchanged. All 6 tado devices resubscribed.
+
 ## 2026-11-29 — MR5U back after power-cycle
 `/node/state` = router, 2 active routers, leader = Apple TV (router 28); all 6 tado children attached to the Apple TV router (0x7000), none on the MR5U.
 The 11-28 metric-50 route via the MR5U is still in place and works (Matter resubscribed through it).
