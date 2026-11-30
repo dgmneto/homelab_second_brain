@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **homeassistant** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — otbr integration → laptop OTBR
+`.storage/core.config_entries` otbr `url` `http://192.168.11.121:8080` → `http://127.0.0.1:8081` (HA stopped; backup `.bak-pre-otbr-20261130`). No otbr errors after the restart.
+
 ## 2026-11-30 — `core.network` adapters → `lan0`
 New USB NIC on homelab-notebook. With HA stopped, `configured_adapters` `["enp2s0"]` → `["lan0"]`, then the box rebooted. No matter errors after boot; ha.intern → 200.
 

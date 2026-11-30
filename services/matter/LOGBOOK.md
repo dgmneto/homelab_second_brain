@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **matter** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Thread now via the laptop's own BR (wpan0)
+matter-server reaches Thread directly via wpan0 (laptop OTBR), not via the Apple TV. After the restart, all 6 nodes subscribed (node 10 needed one 60 s retry).
+
 ## 2026-11-30 — Route pin made permanent; nodes 7 + 10 back
 `thread-route-pin.timer` deployed (see the thread LOGBOOK). After `systemctl restart matter-server`, nodes 2/3/7/8/9/10 all `Subscription succeeded` within 2 min.
 

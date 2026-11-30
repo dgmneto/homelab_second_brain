@@ -16,16 +16,25 @@ Not a host service: it lives on the border routers below. HA/matter-server reach
 | BR | IP / link-local | Thread role | Notes |
 |---|---|---|---|
 | Apple TV 4K gen 3 "Living Room" | `192.168.11.236`, `fe80::189f:c96:5398:f346` (**changed**; was `fe80::67:28bc:f5ae:b3b6` on 11-06), MAC `c4:f7:c1:12:02:5f` | **leader**, router id 28 (rloc `0x7000`) | Parent of all 6 tado devices (all sleepy end devices). Never run Tailscale on it (see matter README). |
-| **SMLIGHT SLZB-MR5U** | `192.168.11.121` (DHCP, MAC `90:DA:72:FA:B9:10`; Ethernet MAC `92:da:72:fa:b9:10`), `fe80::90da:72ff:fefa:b910` | router, id 56 (rloc `0xe000`), link quality 3/3 both ways to the Apple TV | **Radio 2** (EFR32MG24) in mode "Thread+OTBR running on device" (OTBR runs on the ESP32-S3, RCP fw `20251218`). **Radio 1 is still Zigbee coordinator fw 20250212, unused** (socket 6638). SLZB-OS v3.2.6.dev3 (dev channel). |
+| **homelab-notebook OTBR** (ot-br-posix, `services.openthread-border-router`, [`openthread.nix`](../../hosts/homelab-notebook/nixos/openthread.nix)) + **SLZB-MR5U radio 2 as RCP** | laptop `192.168.11.21` (wpan0); radio at `192.168.11.121:7638` (TCP, via `otbr-rcp-bridge` socat pty) | router, id 27 (rloc `0x6c00`) | Since 2026-11-30. Provides **NAT64** (standby while the Apple TV publishes its own, `ot-ctl nat64 state`). REST `http://127.0.0.1:8081` (localhost only). Before 2026-11-30 radio 2 ran SLZB-OS's on-device OTBR (mode "Thread+OTBR on device", REST `:8080`, no NAT64). |
 
-The SLZB-MR5U exposes the **OTBR REST API at `http://192.168.11.121:8080`** (no auth): `/node`, `/node/state`
-(`GET`; `PUT "enable"|"disable"`), `/node/dataset/active` (`PUT` hex TLV as `text/plain`), `/diagnostics` (mesh-wide
-network diagnostics: every router's route table, child table, MAC counters). `/node/ba-state`, `/node/neighbors` → 404.
-Web UI `http://192.168.11.121/` (Mode page = radio modes). mDNS: `_slzb-06._tcp` and `_meshcop._udp` "SLZB-MR5U".
+### Laptop OTBR + MR5U RCP (since 2026-11-30)
+- **Radio:** SLZB-MR5U radio 2 (EFR32MG24, fw `20251218` = SL-OPENTHREAD 2.7.2.0) in **RCP mode** (`zb_type` 2, "Matter over Thread" in the UI), TCP **7638**.
+  Radio 1 = Zigbee on 6638 (unchanged). The on-device OTBR (`:8080`) is off. Mode switch **without reflashing** (the RCP firmware is the same):
+  `curl -X POST -d "idx=1&mode=2&ver=20251218&ch=0" "http://192.168.11.121/api2?action=16"` (`API_WRITE_RADIO_INFO`; `mode=8` = back to on-device OTBR),
+  then `curl "http://192.168.11.121/api2?action=4&cmd=3"` (ESP reboot, ~30 s; **stop zigbee2mqtt first**). Radio state: `curl http://192.168.11.121/ha_info`.
+- **Host:** `otbr-rcp-bridge` (socat: `/run/otbr-rcp/tty` ↔ `tcp:192.168.11.121:7638`, Upholds the agent) → `otbr-agent` (`--backbone-ifname lan0`, wpan0).
+  `ExecStartPost` runs `ot-ctl nat64 enable`. `networking.nat` masquerades `192.168.255.0/24` (NAT64's IPv4 side) out of lan0.
+  State (dataset) is in `/var/lib/thread`. If it's ever lost: `services/thread/tools/push_dataset.py push` (defaults to `http://127.0.0.1:8081`), then `ot-ctl ifconfig up; ot-ctl thread start`.
+  It attached as child, then router, within ~70 s on the same partition (no new network).
+- **NetworkManager `ipv6.route-metric=300`** (in `openthread.nix`): on a BR host the kernel `fde9:b6c5:757::/64 dev wpan0` (metric 256) must beat the other BRs'
+  RA route-info routes. NM installed those at 105, so matter-server's traffic went out via the Apple TV. The default route is now metric 300 too.
+- **Check:** `sudo ot-ctl state` (router), `sudo ot-ctl netdata show`, `sudo ot-ctl nat64 state` (PrefixManager/Translator `Idle/NotRunning` = standby
+  because the Apple TV's NAT64 prefix `fde9:b6c5:757:ffff::/96` is in netdata; they go `Active` when it disappears), `ip -6 route | grep fde9` (first line `dev wpan0`).
+- HA `otbr` integration URL = `http://127.0.0.1:8081` (was the MR5U `:8080`; edited in `.storage/core.config_entries`, HA stopped).
 
-With two BRs, LAN hosts get the OMR route from both RAs. On homelab-notebook NetworkManager merges them into an **ECMP
-route** (`fde9:b6c5:757::/64 proto ra metric 105`, nexthops MR5U + Apple TV). That's standard; **the user wants no custom routing here**
-(a route-pin timer was added and removed on 2026-11-30 at their request). If the Apple TV's forwarding breaks, the devices hashed to it
+Other LAN hosts get the OMR route from the BRs' RAs. homelab-notebook, being a BR itself, uses wpan0 directly. **The user wants no custom routing
+hacks** (a route-pin timer was added and removed on 2026-11-30 at their request). If the Apple TV's forwarding breaks, the devices hashed to it
 (e.g. nodes 7 + 10) go unavailable in HA and the tado app shows no devices. Fix the Apple TV; don't pin routes.
 
 ### What depends on the Apple TV (checked 2026-11-30)
@@ -35,7 +44,7 @@ route** (`fde9:b6c5:757::/64 proto ra metric 105`, nexthops MR5U + Apple TV). Th
 | **Parent** of the sleepy tado devices | They re-attach to the MR5U by themselves; reseat batteries on any that stick. No re-pairing. |
 | **OMR prefix** `fde9:b6c5:757::/64` (published by the Apple TV) | The MR5U publishes its own OMR prefix, so devices get new addresses. matter-server finds them via mDNS/SRP, so it's fine. |
 | SRP / mDNS advertising for the devices | MR5U's OTBR does it; devices re-register. |
-| **NAT64 + DNS64** (only BR providing it) | **Breaks the tado app/cloud** (control, schedules, firmware). The SMLIGHT UI (fw v3.2.6.dev3) has no NAT64 setting, and the OTBR REST has no nat64 endpoint (404). Not fixable on the MR5U today. tado's own Bridge X is a BR that gives the devices internet. **Native IPv6 doesn't help:** the OMR prefix is a ULA (`fde9:…`, not internet-routable), and tado's cloud is IPv4-only (no AAAA for my/app/hops/auth/login.tado.com, checked 2026-11-30). **The UDR has no NAT64/DNS64** (nothing in `rest/setting`/`networkconf`). |
+| **NAT64** | **Since 2026-11-30 the laptop OTBR has NAT64 on standby** (takes over when the Apple TV's prefix leaves netdata; **failover not yet tested**). The SLZB-OS on-device OTBR had no NAT64, which is why it was replaced. tado's own Bridge X is a BR that gives the devices internet. **Native IPv6 doesn't help:** the OMR prefix is a ULA (`fde9:…`, not internet-routable), and tado's cloud is IPv4-only (no AAAA for my/app/hops/auth/login.tado.com, checked 2026-11-30). **The UDR has no NAT64/DNS64** (nothing in `rest/setting`/`networkconf`). |
 | **Apple Home hub** | Apple Home loses the devices unless another hub (HomePod) exists. |
 
 ## Gotchas (learned 2026-11-24)

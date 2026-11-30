@@ -4,6 +4,15 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Thread: laptop OTBR (NAT64) on the SLZB-MR5U radio, replacing the SLZB on-device OTBR
+Goal: keep Thread internet (tado app/cloud) working if the Apple TV leaves. The SLZB-OS OTBR has no NAT64; ot-br-posix does.
+- New `hosts/homelab-notebook/nixos/openthread.nix` (+ flake import): `services.openthread-border-router` (backbone lan0, radio `spinel+hdlc+uart:///run/otbr-rcp/tty?uart-baudrate=460800`),
+  socat `otbr-rcp-bridge` to `192.168.11.121:7638`, `ot-ctl nat64 enable` at start, `networking.nat` for 192.168.255.0/24, NM `ipv6.route-metric=300`.
+- MR5U: stopped z2m, `PUT /node/state "disable"`, switched radio 2 to RCP with `api2?action=16` (idx=1, mode=2, no reflash), rebooted the ESP; 7638 open, z2m resumed.
+- Pushed the Apple dataset (`push_dataset.py`, which now takes a URL and defaults to the laptop), `thread start`: child, then router (0x6c00) in ~70 s, same partition 1098299111, leader still the Apple TV.
+- Found that NM's RA route (metric 105) beat wpan0, so I added the metric setting. HA `otbr` entry URL → `http://127.0.0.1:8081` (backup `core.config_entries.bak-pre-otbr-20261130`).
+- Verified: all 6 Matter nodes `Subscription succeeded` (node 10 on the 2nd try). NAT64 is on standby (Apple's prefix present). **Not yet tested: failover with the Apple TV unplugged.**
+
 ## 2026-11-30 — Investigation: remote OTBR on homelab-notebook for NAT64
 Feasible: nixpkgs' OTBR module/package has NAT64 compiled in, and the MR5U supports RCP mode. Details in services/thread/LOGBOOK. No change made.
 

@@ -37,7 +37,7 @@ This is the knowledge layer.
 | [sonarr](sonarr/README.md) | casaos | docker |
 | [tailscale](tailscale/README.md) | casaos + **homelab-notebook** | casaos: native apt + systemd (not docker); notebook: NixOS module |
 | [terminus](terminus/README.md) | casaos | docker |
-| [thread](thread/README.md) | Apple TV + SLZB-MR5U `192.168.11.121` (not a homelab host) | Thread mesh / border routers (OTBR REST :8080) |
+| [thread](thread/README.md) | Apple TV + **homelab-notebook OTBR** (radio: SLZB-MR5U `192.168.11.121:7638` RCP) | Thread mesh / border routers (OTBR REST 127.0.0.1:8081 on the laptop, NAT64) |
 | [trmnl-ai](trmnl-ai/README.md) | casaos | docker (LLM-designed TRMNL screen for terminus) |
 | [unifi](unifi/README.md) | UDR gateway (not a homelab host) | UniFi Network, cloud API via `UNIFI_API_KEY` |
 | [watchtower](watchtower/README.md) | casaos | docker |

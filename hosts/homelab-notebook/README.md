@@ -1,6 +1,6 @@
 # homelab-notebook — NixOS host (added 2026-10-08)
 
-Second host. Runs natively (no Docker): [hermes](../../services/hermes/README.md), [pihole](../../services/pihole/README.md) (tailnet DNS, 53 + 80) and, since 2026-10-30/31, the **whole home-automation stack**: [Home Assistant](../../services/homeassistant/README.md) (8123), [zigbee2mqtt](../../services/z2mqtt/README.md) (8080), [mosquitto](../../services/mosquitto/README.md) (1883), [matter-server](../../services/matter/README.md) (5580); see [MIGRATION.md](../../services/homeassistant/MIGRATION.md). Nightly `homelab-backup.timer` pushes their state to casaos over the LAN.
+Second host. Runs natively (no Docker): [hermes](../../services/hermes/README.md), [pihole](../../services/pihole/README.md) (tailnet DNS, 53 + 80) and, since 2026-10-30/31, the **whole home-automation stack**: [Home Assistant](../../services/homeassistant/README.md) (8123), [zigbee2mqtt](../../services/z2mqtt/README.md) (8080), [mosquitto](../../services/mosquitto/README.md) (1883), [matter-server](../../services/matter/README.md) (5580); see [MIGRATION.md](../../services/homeassistant/MIGRATION.md). **Thread border router** (`otbr-agent` + `otbr-rcp-bridge`, [openthread.nix](nixos/openthread.nix), since 2026-11-30; radio = SLZB-MR5U radio 2 over TCP, see [thread](../../services/thread/README.md)). Nightly `homelab-backup.timer` pushes their state to casaos over the LAN.
 [casaos](../casaos/README.md) as user `hermes` (docker group, no sudo) and **pushes to this repo**,
 so `git pull --rebase` before editing.
 

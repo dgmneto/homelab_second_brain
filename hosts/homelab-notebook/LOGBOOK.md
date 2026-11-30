@@ -3,6 +3,11 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-11-30 — Deploy: OpenThread border router (openthread.nix)
+New module file + flake import (box backup `flake.nix.bak-pre-otbr-20261130`). Built first (`nixos-rebuild build`), then two systemd-run switches (the second added NM
+`ipv6.route-metric=300` + `nmcli device reapply lan0`). New services: otbr-agent, otbr-rcp-bridge, avahi-daemon (enabled by the module); `networking.nat` on; ipv4+ipv6 forwarding = 1;
+lan0 accept_ra=2. IPv6 default route now metric 300. All services active afterwards.
+
 ## 2026-11-30 — Deploy: removed thread-route-pin
 Removed the service and timer from `home-automation.nix`, switched via systemd-run (OK), and ran `ip -6 route del … metric 50` by hand. Restarted matter-server.
 

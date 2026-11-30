@@ -27,6 +27,7 @@
           ./hermes.nix
           ./pihole.nix
           ./home-automation.nix
+          ./openthread.nix
         ] ++ extraModules;
       };
     in
