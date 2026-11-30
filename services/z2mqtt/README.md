@@ -162,4 +162,5 @@ EFR32MG2x/EZSP ≥13 even though the MFG `CUSTOM_EUI_64` is already burned:
 MQTT user (`sudo sh zq.sh <topic-suffix> '<json>'`; reads the password from `secret.yaml`, never prints it). [`tools/nm.py`](tools/nm.py) = parent/child links from
 the latest network map in the journal. [`tools/fails.py`](tools/fails.py) = failed set/get per hour and device. Temporary debug logging:
 `bridge/request/options {"options":{"advanced":{"log_level":"debug"}}}` (set back to `info` afterwards; not persisted across the Nix-regenerated config).
+**OTA updates (2026-11-30):** start one with `sudo sh zq.sh bridge/request/device/ota_update/update '{"id":"<name>"}'`. Don't fire several at once: starting 5 together at 22:57 made 3 fail (`Device didn't respond to OTA request`, `ABORT`). Two ZBMINIL2s in parallel do work. A ZBMINIL2 4110→4354 takes about 75 min (~5.5k chunks). Progress without the UI: `update` in `/var/lib/zigbee2mqtt/state.json`, or `journalctl -u zigbee2mqtt | grep "OTA update of"`.
 **Not related:** `Loft Bedroom/Switch` (Candeo dimmer) publishes about 0.2 msg/s (electrical-measurement reports). It's noisy but harmless.
