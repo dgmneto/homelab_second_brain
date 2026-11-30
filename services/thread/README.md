@@ -35,7 +35,7 @@ route** (`fde9:b6c5:757::/64 proto ra metric 105`, nexthops MR5U + Apple TV). Th
 | **Parent** of the sleepy tado devices | They re-attach to the MR5U by themselves; reseat batteries on any that stick. No re-pairing. |
 | **OMR prefix** `fde9:b6c5:757::/64` (published by the Apple TV) | The MR5U publishes its own OMR prefix, so devices get new addresses. matter-server finds them via mDNS/SRP, so it's fine. |
 | SRP / mDNS advertising for the devices | MR5U's OTBR does it; devices re-register. |
-| **NAT64 + DNS64** (only BR providing it) | **Breaks the tado app/cloud** (control, schedules, firmware). The SMLIGHT UI (fw v3.2.6.dev3) has no NAT64 setting, and the OTBR REST has no nat64 endpoint (404). Not fixable on the MR5U today. tado's own Bridge X is a BR that gives the devices internet. |
+| **NAT64 + DNS64** (only BR providing it) | **Breaks the tado app/cloud** (control, schedules, firmware). The SMLIGHT UI (fw v3.2.6.dev3) has no NAT64 setting, and the OTBR REST has no nat64 endpoint (404). Not fixable on the MR5U today. tado's own Bridge X is a BR that gives the devices internet. **Native IPv6 doesn't help:** the OMR prefix is a ULA (`fde9:…`, not internet-routable), and tado's cloud is IPv4-only (no AAAA for my/app/hops/auth/login.tado.com, checked 2026-11-30). **The UDR has no NAT64/DNS64** (nothing in `rest/setting`/`networkconf`). |
 | **Apple Home hub** | Apple Home loses the devices unless another hub (HomePod) exists. |
 
 ## Gotchas (learned 2026-11-24)

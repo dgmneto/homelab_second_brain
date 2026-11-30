@@ -4,6 +4,9 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Investigation: internet for Thread devices without the Apple TV
+No: the OMR prefix is a ULA, tado cloud is IPv4-only (no AAAA), and the UDR has no NAT64. Details in services/thread.
+
 ## 2026-11-30 — Removed the thread-route-pin service (user didn't want custom routing); Apple TV dependency audit
 At the user's request, removed `thread-route-pin` from `home-automation.nix`, deployed (switch OK), and deleted the metric-50 route; the ECMP RA route is back.
 After restarting matter-server, nodes 2/3/8/9 subscribed but **7 + 10 did not**: the devices hashed to the Apple TV are unreachable again, and the user reports the tado

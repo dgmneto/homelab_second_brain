@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches the **Thread** network / border routers.
 See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Can the tado devices reach the internet without the Apple TV's NAT64? No
+The OMR prefix is a ULA, so it isn't internet-routable over native IPv6. tado cloud hostnames have no AAAA records (via DoH), so IPv6-only can't reach them. The UniFi API shows no NAT64/DNS64 feature.
+NAT64 has to come from a Thread BR: today the Apple TV, or a tado Bridge X.
+
 ## 2026-11-30 — Route pin removed; Apple TV dependency audit
 Pin removed (user: no custom routing). Nodes 7/10 are unreachable again via ECMP, and the tado app shows no devices. The MR5U offers no NAT64. Added the "What depends on the Apple TV" table to the README.
 
