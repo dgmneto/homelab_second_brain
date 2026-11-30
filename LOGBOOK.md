@@ -4,6 +4,9 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Rack case (homelab-notebook): fan raised 6.5 mm
+Fan now sits a fan height higher, bottom level with the board top. The west floating lid posts are shortened to clear it. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
+
 ## 2026-11-30 — Rack case (homelab-notebook): SSD diagonal, tray_rig test print
 SSD set diagonally between standoffs H4/H5 so the SATA end reaches the ribbon. tray_rig.stl rebuilt with all of today's fixes. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
 

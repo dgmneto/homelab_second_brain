@@ -15,8 +15,8 @@ Layout:
   * 2.5" drive flat on the floor, diagonal (DRIVE_ANGLE) between standoffs H4
     and H5, connector end pointing south-east toward the SATA ribbon header on
     the tab's south edge (east-west it was out of the ribbon's reach).
-  * Stock blower fan (fan/, traced from photos) lives in the SW notch, top
-    flush with the board, on two posts pinned through its holes, outlet against the
+  * Stock blower fan (fan/, traced from photos) lives in the SW notch, its
+    bottom flush with the board top, on two posts pinned through its holes, outlet against the
     west wall. Forced air path, as in the
     laptop: intake grill in the lid above the CPU block -> CPU block -> fan ->
     exhaust grill in the west wall beside the notch. No other vents, so the
@@ -100,7 +100,8 @@ GAUGE_PINS = [3.20 + 0.05 * i for i in range(9)]   # 3.20 .. 3.60
 
 # ---------------------------------------------------------------- lid
 POST = 7.0                 # corner posts for lid screws
-FLOAT_POST_H = 10.0        # west lid posts hang this far below the lid (wedge 7 + 3 straight)
+FLOAT_POST_H = 8.0         # west lid posts hang this far below the lid (wedge 7 + 1 straight);
+                           # was 10, cut so the SW one clears the raised fan
 VENT_W, VENT_PITCH = 3.0, 6.0
 PORT_MARGIN = 1.0
 # Fit test 1: board 3.5 mm north, ports into the panel. Port fronts end this far
@@ -194,7 +195,8 @@ _cpu = next(r for n, r, _, _ in brd.PARTS if n == "cpu_heatplate")
 CPU_RECT = brd.rect_mm(*_cpu)
 TALLEST = max([p[3] for p in brd.PORTS] + [p[2] for p in brd.PARTS])
 
-FAN_Z0 = BOARD_Z + brd.PCB_T - FAN["thickness"]      # fan top flush with the board top
+FAN_Z0 = BOARD_Z + brd.PCB_T                         # fan bottom flush with the board top: top-flush
+                                                     # (first tray print) sat a fan height too low
 # Posts were 7.0: too fat under the fan's ears (first tray print). Halved their excess
 # over the pin: 2.55 + (7.0 - 2.55) / 2.
 FAN_POST_D = 4.8
@@ -213,7 +215,7 @@ for _dx, _dy in [(0, 0), (DRIVE_SX, 0), (0, DRIVE_SY), (DRIVE_SX, DRIVE_SY)]:
 FLOAT_POST_Z0 = Z_TOP - FLOAT_POST_H                  # wedge tip, at the west wall
 assert FLOAT_POST_Z0 >= FAN_Z0 + FAN["thickness"] + 1, "floating SW post hits the fan"
 assert FLOAT_POST_Z0 >= BOARD_Z + brd.PCB_T + TALLEST + 1, "floating NW post hits the board's parts"
-assert FLOAT_POST_H >= POST + 2, "floating post too short for its wedge"
+assert FLOAT_POST_H >= POST + 1, "floating post too short for its wedge"
 assert BUTTON_X - BUTTON_NUT_D / 2 >= BOARD_EAST + 3, "power button nut hits the board"
 assert BUTTON_X + BUTTON_NUT_D / 2 <= X_IN1 - POST - 3, "power button nut hits the NE post"
 assert PANEL_H / 2 + BUTTON_NUT_D / 2 <= Z_TOP - 1, "power button nut hits the lid"
