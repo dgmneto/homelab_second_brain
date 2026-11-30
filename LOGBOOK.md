@@ -11,6 +11,9 @@ Deployed (box backup `home-automation.nix.bak-pre-threadpin-20261130`; diff befo
 All 6 nodes `Subscription succeeded`; all 6 `climate.*` entities `heat` in HA (Guest + Loft back). No change to the Thread network or pairings.
 Docs: the thread README now has a "primary BR" section; the matter runbook stopgap was replaced by the pin.
 
+## 2026-11-30 — Rack case (homelab-notebook): slimmer tray_rig test print
+tray_rig.stl cut from 58 to 34 cm3. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
+
 ## 2026-11-30 — Rack case (homelab-notebook): fan raised 6.5 mm
 Fan now sits a fan height higher, bottom level with the board top. The west floating lid posts are shortened to clear it. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
 

@@ -558,7 +558,12 @@ def build_fit_test(tray, root, name="Fit_test", ports=None, label=None):
     return fit
 
 
-FAN_RIG_POST = 3.0        # fan post height in fan_rig (board standoffs keep their offset)
+FAN_RIG_POST = 3.0
+# tray_rig: as little plastic as still stands (fit check only, not structural)
+RIG_BAR_W = 4.0           # floor bars
+RIG_PAD = 1.0             # floor pad around a standoff / post, beyond its diameter
+RIG_TUBE_WALL = 1.2       # board standoffs printed as tubes, open underneath
+RIG_TUBE_ROOF = 1.5       # solid under the pin        # fan post height in fan_rig (board standoffs keep their offset)
 
 
 def build_fan_rig(root):
@@ -595,9 +600,10 @@ def build_tray_rig(tray, root):
     parts: all 7 board standoffs + pins, the fan posts + pins, the drive screw
     holes (floor discs, counterbored), the front panel strip with the ports, RJ45
     jack pocket and power button hole, and the SW corner (west wall with the fan
-    exhaust grill, south wall, floating post), tied together by strips of the
-    floor. Board, fan and drive all go in
-    at once, exactly where the tray puts them."""
+    exhaust grill, south wall, floating post), tied together by thin strips of the
+    floor (one spanning tree); board standoffs are tubes. Minimum plastic: it only
+    has to stand. Board, fan and drive all go in at once, exactly where the tray
+    puts them."""
     work = new_coll("_work", root)
     me = tray.data.copy()
     rig = bpy.data.objects.new("Tray_rig", me)
@@ -606,19 +612,24 @@ def build_tray_rig(tray, root):
     holes = [(x, y) for x, y, _ in brd.HOLES_MM]
     drive = [drive_xy(dx, dy) for dx, dy in DRIVE_HOLES]
     for i, (x, y) in enumerate(holes):
-        cyl(f"keep_h{i}", x, y, Z_TOP / 2, STANDOFF_D + 3, Z_TOP + 2, keep_parts)
+        cyl(f"keep_h{i}", x, y, Z_TOP / 2, STANDOFF_D + RIG_PAD, Z_TOP + 2, keep_parts)
     for i, (x, y) in enumerate(FAN_HOLES):
-        cyl(f"keep_f{i}", x, y, Z_TOP / 2, FAN_POST_D + 3, Z_TOP + 2, keep_parts)
+        cyl(f"keep_f{i}", x, y, Z_TOP / 2, FAN_POST_D + RIG_PAD, Z_TOP + 2, keep_parts)
     for i, (x, y) in enumerate(drive):
         cyl(f"keep_d{i}", x, y, Z_TOP / 2, SCREW_CBORE_D + 4, Z_TOP + 2, keep_parts)
     zp = max([BOARD_Z + brd.PCB_T + p[3] + PORT_MARGIN for p in brd.PORTS]
              + [PANEL_H / 2 + BUTTON_HOLE_D / 2]) + 3
     px1 = BUTTON_X + BUTTON_HOLE_D / 2 + 5
-    keep = box("keep_panel", X_OUT0 - 1, Y_FRONT - 12, -1, px1, Y_FRONT + PANEL_T + 1, zp, work)
+    # front panel: full height only around the ports and the button, a low strip between
+    yk0, yk1 = Y_FRONT - RIG_BAR_W, Y_FRONT + PANEL_T + 1
+    keep = box("keep_panel", X_OUT0 - 1, yk0, -1, px1, yk1, FLOOR + 4, work)
+    port_x = [x for xs in brd.PORT_X.values() for x in xs]
+    box("keep_ports", min(port_x) - 4, yk0, -1, max(port_x) + 4, yk1, zp, keep_parts)
+    box("keep_button", BUTTON_X - BUTTON_HOLE_D / 2 - 4, yk0, -1, px1, yk1, zp, keep_parts)
     box("keep_sw", X_OUT0 - 1, Y_OUT0 - 1, -1, X_IN0 + POST + 1, FAN_Y0 + FAN["depth_y"] + 2, PANEL_H + 1, keep_parts)
 
-    # frame: the tray's own floor along a spanning tree over the kept pieces, plus
-    # each node's next-nearest link (kept by the same intersect: no coplanar unions)
+    # frame: the tray's own floor along a spanning tree over the kept pieces (kept by
+    # the same intersect: no coplanar unions). Floppy, but it stands.
     pts = holes + list(FAN_HOLES) + drive
     pts += [(x, Y_FRONT - 3) for x in (X_IN0 + 4, (X_IN0 + px1) / 2, px1 - 4)]
     pts += [(X_IN0 + 4, Y_IN0 + 4), (X_IN0 + 4, FAN_Y0 + FAN["depth_y"] - 2)]
@@ -629,20 +640,18 @@ def build_tray_rig(tray, root):
         i, j = min(((i, j) for i in inside for j in range(n) if j not in inside), key=lambda e: d(*e))
         edges.add((min(i, j), max(i, j)))
         inside.add(j)
-    for i in range(n):
-        near = sorted((j for j in range(n) if j != i), key=lambda j: d(i, j))
-        for j in near:
-            e = (min(i, j), max(i, j))
-            if e not in edges:
-                edges.add(e)
-                break
     for i, j in sorted(edges):
-        bar(f"bar_{i}_{j}", pts[i], pts[j], -1, FLOOR + 0.3, keep_parts)
+        bar(f"bar_{i}_{j}", pts[i], pts[j], -1, FLOOR + 0.3, keep_parts, w=RIG_BAR_W)
     boolean(keep, "UNION", keep_parts)
     only = new_coll("_keep", work)
     work.objects.unlink(keep)
     only.objects.link(keep)
     boolean(rig, "INTERSECT", only)
+    tubes = new_coll("_tubes", work)                      # hollow the board standoffs
+    zt = BOARD_Z - RIG_TUBE_ROOF
+    for i, (x, y) in enumerate(holes):
+        cyl(f"tube_{i}", x, y, (zt - 1) / 2, STANDOFF_D - 2 * RIG_TUBE_WALL, zt + 1, tubes)
+    boolean(rig, "DIFFERENCE", tubes)
     bpy.data.collections.remove(work)
     bm = bmesh.new()                                      # drop zero-area slivers from coincident faces
     bm.from_mesh(rig.data)
