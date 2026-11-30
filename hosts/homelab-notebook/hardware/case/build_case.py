@@ -11,7 +11,7 @@ front of the rack.
 Layout:
   * Board on 7 standoffs (its 7 mounting holes), pushed against the west wall.
     No screws: each standoff ends in a pin that the hole presses over (size it
-    with pin_gauge.stl).
+    with pin_gauge.stl) -- except H1/H2 by the front panel, plain standoffs (NO_PIN).
   * 2.5" drive flat on the floor, under the board's wide section just north of
     the SW notch (the tab's own mounting holes rule out putting it under the
     tab), long side east-west, connector at the east end toward the SATA
@@ -91,6 +91,8 @@ PILOT = 2.5                # M3 self-tapping into the print (lid screws)
 PIN_D = 3.40               # standoff pin through the board's 3.56 mm holes; pick from pin_gauge.stl
 PIN_ABOVE = 2.0            # pin length above the board top
 PIN_CHAMFER = 0.4          # lead-in at the pin tip
+NO_PIN = {0, 1}            # H1/H2 (north-most): standoff only, no pin -- the board was awkward
+                           # to drop in with pins that close to the front panel (first tray print)
 GAUGE_PINS = [3.20 + 0.05 * i for i in range(9)]   # 3.20 .. 3.60
 
 # ---------------------------------------------------------------- lid
@@ -169,7 +171,9 @@ CPU_RECT = brd.rect_mm(*_cpu)
 TALLEST = max([p[3] for p in brd.PORTS] + [p[2] for p in brd.PARTS])
 
 FAN_Z0 = BOARD_Z + brd.PCB_T - FAN["thickness"]      # fan top flush with the board top
-FAN_POST_D = 7.0
+# Posts were 7.0: too fat under the fan's ears (first tray print). Halved their excess
+# over the pin: 2.55 + (7.0 - 2.55) / 2.
+FAN_POST_D = 4.8
 # Fan drops onto pins in its two 2.7 mm holes (no screws), like the board: same
 # 0.16 under the hole as the board's PIN_D. Check on fan_rig.stl.
 FAN_PIN_D, FAN_PIN_H = 2.55, 4.0
@@ -339,7 +343,8 @@ def build_tray(root, pin_d=PIN_D):
     box("front_panel", CX - PANEL_W / 2, Y_FRONT, 0, CX + PANEL_W / 2, Y_FRONT + PANEL_T, PANEL_H, adds)
     for i, (x, y, _) in enumerate(brd.HOLES_MM):
         cyl(f"standoff_{i}", x, y, (FLOOR + BOARD_Z) / 2, STANDOFF_D, BOARD_Z - FLOOR + 0.01, adds)
-        pin(f"pin_{i}", x, y, BOARD_Z - 0.01, pin_d, brd.PCB_T + PIN_ABOVE + 0.01, adds)
+        if i not in NO_PIN:
+            pin(f"pin_{i}", x, y, BOARD_Z - 0.01, pin_d, brd.PCB_T + PIN_ABOVE + 0.01, adds)
     for i, (px, py) in enumerate(post_xy()):
         if px == X_IN0:
             floating_post(f"post_{i}_floating", py, adds)

@@ -4,6 +4,9 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Rack case (homelab-notebook): thinner fan posts, no pins on H1/H2
+Applied test-print feedback to the 3D-printed case; SSD diagonal position pending user choice. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
+
 ## 2026-11-30 — Investigation: which HA devices need attention
 Read-only, from `.storage` registries + the latest recorder state per entity, grouped by device (python via `nix-shell -p python3`; the box has no `jq`).
 - **Guest Room TRV (node 7) and Loft Bedroom TRV (node 10) are fully unavailable.** matter-server logs `Unable to establish CASE session`. The Apple TV

@@ -3,6 +3,13 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-11-30 — Rack case: thinner fan posts, no pins on H1/H2 (after tray test print)
+Feedback from the user's latest test prints, applied in `hardware/case/build_case.py`:
+- Fan posts `FAN_POST_D` 7.0 -> 4.8 mm (their excess over the 2.55 mm pin halved, as asked: posts were too fat). Pins unchanged.
+- H1/H2 (north-most, by the front panel) keep their standoffs but lose their pins (`NO_PIN = {0, 1}`): the board was awkward to drop in with pins that close to the north edge. Side effect: `fit_test.stl` (H1/H2 mounts only) now has no pins, so it no longer locates the board; it is superseded by `tray_rig.stl`.
+- SSD: the flat drive's SATA end can't reach the ribbon with the drive E-W; the user got it working by unscrewing it and setting it diagonally between two standoffs, head toward the south edge. Three collision-free candidates computed (A: between H4/H5 at 40 deg; B: between H5/H6 at 50 deg, body east of the board, head toward the SE corner; C: between H7/H4 at 10 deg) and shown to the user; **drive holes not moved yet**, waiting on which one. Assumed the ribbon header is `fpc_8` on the tab's south edge (not measured).
+Rebuilt with Blender (`case/out/*` regenerated). tray exports manifold; Blender flags 4 non-manifold edges on fit_test.stl. Not printed yet.
+
 ## 2026-11-30 — LAN NIC → USB dongle (`lan0`), NixOS switch + reboot
 New NIC: AX88179B USB 3 dongle (`cdc_ncm`, MAC `ec:1a:c3:3f:13:17`, kernel name `enp0s21f0u1c2`), Office port 4, 1 Gbps. Built-in `enp2s0` is unplugged.
 It first came up on DHCP `.159`, then `.21` after the UniFi reservation move. `configuration.nix`: `systemd.network.links."10-lan0"` (MAC → `lan0`).
