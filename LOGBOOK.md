@@ -4,6 +4,13 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Apple TV unplugged: laptop OTBR failover verified; Office TRV re-pair via tado
+The user is re-pairing the Office TRV (node 9, which dropped from HA at 21:59) in the tado app; two attempts failed while the Apple TV was up. Logs: the device at `0x6c03` with NoAck storms was the
+user's iPhone on Thread (it talked to 3 TRVs on :5540), not the TRV. Likely cause: tado pairing needs cloud access via NAT64, which was the Apple TV's (broken forwarding).
+Apple TV unplugged at 22:18: laptop leader at 22:19:41, NAT64 Active at 22:19:52, 7 children, SRP has HA nodes 2/3/7/8/10 + 4-5 `_matterc` (commissionable) records, and all 5
+re-subscribed in HA by ~22:22. NAT64 counters: 123/121 UDP packets 4→6/6→4. Pi-hole check (the user asked whether the Apple TV's Tailscale DNS could be the cause): tado domains aren't
+in gravity and aren't blocked (only datadoghq telemetry is). The Apple TV (`100.81.174.65`) made **zero** Pi-hole queries in 7 days, so its DNS never went through Pi-hole.
+
 ## 2026-11-30 — Thread: laptop OTBR (NAT64) on the SLZB-MR5U radio, replacing the SLZB on-device OTBR
 Goal: keep Thread internet (tado app/cloud) working if the Apple TV leaves. The SLZB-OS OTBR has no NAT64; ot-br-posix does.
 - New `hosts/homelab-notebook/nixos/openthread.nix` (+ flake import): `services.openthread-border-router` (backbone lan0, radio `spinel+hdlc+uart:///run/otbr-rcp/tty?uart-baudrate=460800`),

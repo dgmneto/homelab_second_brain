@@ -29,6 +29,7 @@ Not a host service: it lives on the border routers below. HA/matter-server reach
   It attached as child, then router, within ~70 s on the same partition (no new network).
 - **NetworkManager `ipv6.route-metric=300`** (in `openthread.nix`): on a BR host the kernel `fde9:b6c5:757::/64 dev wpan0` (metric 256) must beat the other BRs'
   RA route-info routes. NM installed those at 105, so matter-server's traffic went out via the Apple TV. The default route is now metric 300 too.
+- **Gotcha, your phone on Thread:** recent iPhones join Thread as a child while the tado/Home app pairs or talks to devices. NoAck storms to a child that answers several TRVs on `:5540` are the phone leaving, not a TRV.
 - **Check:** `sudo ot-ctl state` (router), `sudo ot-ctl netdata show`, `sudo ot-ctl nat64 state` (PrefixManager/Translator `Idle/NotRunning` = standby
   because the Apple TV's NAT64 prefix `fde9:b6c5:757:ffff::/96` is in netdata; they go `Active` when it disappears), `ip -6 route | grep fde9` (first line `dev wpan0`).
 - HA `otbr` integration URL = `http://127.0.0.1:8081` (was the MR5U `:8080`; edited in `.storage/core.config_entries`, HA stopped).
@@ -44,7 +45,7 @@ hacks** (a route-pin timer was added and removed on 2026-11-30 at their request)
 | **Parent** of the sleepy tado devices | They re-attach to the MR5U by themselves; reseat batteries on any that stick. No re-pairing. |
 | **OMR prefix** `fde9:b6c5:757::/64` (published by the Apple TV) | The MR5U publishes its own OMR prefix, so devices get new addresses. matter-server finds them via mDNS/SRP, so it's fine. |
 | SRP / mDNS advertising for the devices | MR5U's OTBR does it; devices re-register. |
-| **NAT64** | **Since 2026-11-30 the laptop OTBR has NAT64 on standby** (takes over when the Apple TV's prefix leaves netdata; **failover not yet tested**). The SLZB-OS on-device OTBR had no NAT64, which is why it was replaced. tado's own Bridge X is a BR that gives the devices internet. **Native IPv6 doesn't help:** the OMR prefix is a ULA (`fde9:…`, not internet-routable), and tado's cloud is IPv4-only (no AAAA for my/app/hops/auth/login.tado.com, checked 2026-11-30). **The UDR has no NAT64/DNS64** (nothing in `rest/setting`/`networkconf`). |
+| **NAT64** | **Since 2026-11-30 the laptop OTBR has NAT64 on standby** (takes over when the Apple TV's prefix leaves netdata; **failover verified 2026-11-30**: Apple TV unplugged 22:18, then the laptop became leader ~70 s later, NAT64 Active ~10 s after that, the OMR prefix became the laptop's `fd8d:6764:ad4d:1::/64`, and all 5 HA nodes re-subscribed within ~3 min; `ot-ctl nat64 counters` showed UDP both ways). The SLZB-OS on-device OTBR had no NAT64, which is why it was replaced. tado's own Bridge X is a BR that gives the devices internet. **Native IPv6 doesn't help:** the OMR prefix is a ULA (`fde9:…`, not internet-routable), and tado's cloud is IPv4-only (no AAAA for my/app/hops/auth/login.tado.com, checked 2026-11-30). **The UDR has no NAT64/DNS64** (nothing in `rest/setting`/`networkconf`). |
 | **Apple Home hub** | Apple Home loses the devices unless another hub (HomePod) exists. |
 
 ## Gotchas (learned 2026-11-24)
