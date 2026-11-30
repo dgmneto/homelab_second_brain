@@ -4,6 +4,12 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Entry Hall/Ligths (ZBMINIL2) re-paired via 10 wall-switch toggles
+Orphaned again (commands `Delivery failed`, two OTA attempts got no response). The user's breaker cycle gave no rejoin. I opened permit_join via MQTT, and the user toggled the wall switch 10×:
+it joined and configured at 23:07:23, then **left at 23:07:33** (the reset finished after the early rejoin). I reopened permit_join: it joined fresh, the interview and configure succeeded,
+permit_join closed. `/get` answers: state OFF, LQI 120, fw 4110, update 4354 available ("reduce unexpected disconnections"). Seen at the same time: 3 concurrent OTA updates on other
+ZBMINIL2s (`…100eda`, `…175f3c`, Guest Room/Lights aborted), each ~75 min.
+
 ## 2026-11-30 — Office TRV: stale node 9 removed, dashboard repointed to node 11
 The user factory-reset and re-paired the Office TRV with every controller; it is HA **node 11** (Thread host `16CDB531E0C282AC`). HA put node 11 on the same device as node 9
 (the serial matched). With HA stopped: matter-server ws `remove_node` 9 (removed; RemoveFabric failed as expected, since the device was reset). Then deleted node 9's 8 entities and its

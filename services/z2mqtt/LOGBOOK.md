@@ -3,6 +3,12 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **z2mqtt** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Entry Hall/Ligths (ZBMINIL2) re-paired via 10 wall-switch toggles
+Orphaned again (commands `Delivery failed`, two OTA attempts got no response). The user's breaker cycle gave no rejoin. I opened permit_join via MQTT, and the user toggled the wall switch 10×:
+it joined and configured at 23:07:23, then **left at 23:07:33** (the reset finished after the early rejoin). I reopened permit_join: it joined fresh, the interview and configure succeeded,
+permit_join closed. `/get` answers: state OFF, LQI 120, fw 4110, update 4354 available ("reduce unexpected disconnections"). Seen at the same time: 3 concurrent OTA updates on other
+ZBMINIL2s (`…100eda`, `…175f3c`, Guest Room/Lights aborted), each ~75 min.
+
 ## 2026-11-29 — Recovered after MR5U power-cycle
 User power-cycled the MR5U; z2m resumed 20:38:29 on its own (systemd restart loop), devices joining, 0 delivery failures, 0 MQTT entities unavailable at 20:39.
 

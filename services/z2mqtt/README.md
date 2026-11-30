@@ -16,7 +16,7 @@ so a block must also go into `settings.blocklist` in `home-automation.nix` (done
 **Mesh has only 2 routers left (2026-11-10):** `Living Room/Lights` (C202) and `Loft Bedroom/Switch` (C-ZB-RD1P-DIM), plus the
 coordinator. The tado swap took out 2 mains routers: the Shelly `Hall/Thermostat` and the Bosch `Dining Room/Thermostat`. All
 the SONOFF ZBMINIL2 no-neutral light switches are **end devices**, so they need a router parent. `Entry Hall/Ligths` went silent
-after 17:24 on 11-10, and later commands got `Delivery failed`. Fix: power-cycle it (breaker); a mains Zigbee router (smart plug) in the hall makes it durable.
+after 17:24 on 11-10, and later commands got `Delivery failed`. Fix: power-cycle it (breaker); a mains Zigbee router (smart plug) in the hall makes it durable. **If a breaker cycle doesn't bring it back (2026-11-30): re-pair without opening the wall plate** by toggling the wall switch **10 times in a row** (ZBMINIL2 factory reset + pairing mode, ~3 min window). Open permit_join first (`bridge/request/permit_join` `{"time":254}`), and **keep it open until the *interview* succeeds**: on 11-30 it rejoined mid-toggling (configured), then the 10th toggle made it leave 10 s later, so it needed a second window. Device keeps its friendly name (same IEEE). Firmware 4110 → 4354 (v1.1.2) is available; its notes say it reduces disconnections.
 
 **Removing a device without the frontend (verified 2026-11-10):** publish over MQTT as z2m's own user, reading the password
 from `/var/lib/zigbee2mqtt/secret.yaml` on the box (never print it). `mosquitto_pub`/`_sub` are not on PATH: use
