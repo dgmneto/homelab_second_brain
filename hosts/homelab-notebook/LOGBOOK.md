@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-11-30 — Rack case: SSD diagonal between H4/H5; new tray_rig test print
+User picked option A. `hardware/case/build_case.py`: drive now placed by `DRIVE_ANGLE` -40 deg (connector end SE) and `DRIVE_SLIDE` 7.5 mm (along its axis from the H4-H5 midline). It is centred across the H4-H5 gap (~1.3 mm to each standoff) and pulled 10 mm back NW from the H6-touching limit (17.5), since the ribbon reaches ~20 mm. Connector-end centre at X 127.8 Y 62.9. `drive_xy()` maps drive-frame holes to case XY. New asserts check drive vs standoffs, fan posts and walls. Rebuilt: `tray_rig.stl` (test print with all of today's changes: 4.8 mm fan posts, no H1/H2 pins, diagonal drive holes) and `tray.stl`. Top-view check render: `out/drive_layout.png`. Not printed yet.
+
 ## 2026-11-30 — Rack case: thinner fan posts, no pins on H1/H2 (after tray test print)
 Feedback from the user's latest test prints, applied in `hardware/case/build_case.py`:
 - Fan posts `FAN_POST_D` 7.0 -> 4.8 mm (their excess over the 2.55 mm pin halved, as asked: posts were too fat). Pins unchanged.

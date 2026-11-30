@@ -12,10 +12,9 @@ Layout:
   * Board on 7 standoffs (its 7 mounting holes), pushed against the west wall.
     No screws: each standoff ends in a pin that the hole presses over (size it
     with pin_gauge.stl) -- except H1/H2 by the front panel, plain standoffs (NO_PIN).
-  * 2.5" drive flat on the floor, under the board's wide section just north of
-    the SW notch (the tab's own mounting holes rule out putting it under the
-    tab), long side east-west, connector at the east end toward the SATA
-    ribbon header in the board's SE corner.
+  * 2.5" drive flat on the floor, diagonal (DRIVE_ANGLE) between standoffs H4
+    and H5, connector end pointing south-east toward the SATA ribbon header on
+    the tab's south edge (east-west it was out of the ribbon's reach).
   * Stock blower fan (fan/, traced from photos) lives in the SW notch, top
     flush with the board, on two posts pinned through its holes, outlet against the
     west wall. Forced air path, as in the
@@ -73,12 +72,16 @@ LID_T = 2.0
 GAP_SOUTH = 15.0           # room south of the board for cable loops
 
 # ---------------------------------------------------------------- drive (SFF-8201)
-# Long side east-west, to match the SATA ribbon; connector at the east end
-# (ribbon header is in the board's SE corner).
-DRIVE_SX, DRIVE_SY, DRIVE_T = 100.0, 69.85, 9.5  # footprint X, Y; 9.5 covers 7 mm drives too
-DRIVE_X0, DRIVE_Y0 = 9.0, 66.0                   # SW corner; boxed in by standoffs H4/H5/H7
+# Diagonal, squeezed between standoffs H4 and H5 (~1.3 mm each side), connector end
+# pointing south-east toward the SATA ribbon header on the tab's south edge. Flat
+# east-west (first tray print) left the connector out of the ribbon's reach; the user
+# got it working by setting the drive at this angle by hand.
+DRIVE_SX, DRIVE_SY, DRIVE_T = 100.0, 69.85, 9.5  # along the long axis, across it; 9.5 covers 7 mm drives too
+DRIVE_ANGLE = -40.0        # long axis (back end -> connector end), deg from +X
+DRIVE_SLIDE = 7.5          # centre along the axis from the H4-H5 midline; 17.5 touches H6
 # bottom holes: 14.0 / 90.6 from the connector end, 4.07 / 65.79 from a long side
-DRIVE_HOLES = [(DRIVE_SX - a, b) for a in (14.0, 90.6) for b in (4.07, 65.79)]  # from SW corner
+DRIVE_HOLES = [(DRIVE_SX - a, b) for a in (14.0, 90.6) for b in (4.07, 65.79)]  # drive frame, from the corner
+                                                                                # at the back end, right side
 SCREW_CLEAR = 3.4          # M3 clearance
 SCREW_CBORE_D, SCREW_CBORE_H = 6.5, 1.5
 
@@ -141,6 +144,27 @@ BOARD_EAST = max(_xs)
 NOTCH_X = brd.px2mm(780, 1150)[0]   # tab west edge
 NOTCH_Y = brd.px2mm(780, 1126)[1]   # wide section south edge
 
+_DU = (math.cos(math.radians(DRIVE_ANGLE)), math.sin(math.radians(DRIVE_ANGLE)))   # long axis
+_DV = (-_DU[1], _DU[0])                                                              # across it
+_dmid = [(brd.HOLES_MM[3][k] + brd.HOLES_MM[4][k]) / 2 for k in (0, 1)]               # H4-H5 midpoint
+_dlat = _dmid[0] * _DV[0] + _dmid[1] * _DV[1]
+DRIVE_C = (DRIVE_SLIDE * _DU[0] + _dlat * _DV[0], DRIVE_SLIDE * _DU[1] + _dlat * _DV[1])
+
+
+def drive_xy(dx, dy):
+    """Drive frame (from its back-end corner, X along the long axis to the connector)
+    -> case XY."""
+    lx, ly = dx - DRIVE_SX / 2, dy - DRIVE_SY / 2
+    return (DRIVE_C[0] + lx * _DU[0] + ly * _DV[0], DRIVE_C[1] + lx * _DU[1] + ly * _DV[1])
+
+
+def drive_clearance(x, y):
+    """Distance from (x, y) to the drive's footprint (0 inside)."""
+    dx, dy = x - DRIVE_C[0], y - DRIVE_C[1]
+    a, c = dx * _DU[0] + dy * _DU[1], dx * _DV[0] + dy * _DV[1]
+    return math.hypot(max(abs(a) - DRIVE_SX / 2, 0), max(abs(c) - DRIVE_SY / 2, 0))
+
+
 # ---------------------------------------------------------------- fan (from fan/out/fan.json)
 # Where the fan sat in the laptop: its two screw holes triangulated against H4 and
 # H7 (caliper, near edge to near edge; fan holes 2.7 mm): F1-H7 55.8, F1-H4 13.0,
@@ -181,6 +205,11 @@ assert FAN_X0 + FAN["width_x"] <= NOTCH_X - 0.5, "fan does not fit the notch"
 assert FAN_Y0 >= Y_IN0 + 0.3, "fan hits the rear wall"
 assert FAN_Y0 + FAN["depth_y"] <= NOTCH_Y - 0.3, "fan hits the board's south edge"
 assert min(_xs) >= X_IN0 + 1.0, "board hits the west wall"
+for _n, (_x, _y) in [(f"H{i + 1}", h[:2]) for i, h in enumerate(brd.HOLES_MM)] + [("F1", FAN_HOLES[0]), ("F2", FAN_HOLES[1])]:
+    assert drive_clearance(_x, _y) >= (STANDOFF_D if _n[0] == "H" else 7.0) / 2 + 0.5, f"drive hits {_n}"
+for _dx, _dy in [(0, 0), (DRIVE_SX, 0), (0, DRIVE_SY), (DRIVE_SX, DRIVE_SY)]:
+    _x, _y = drive_xy(_dx, _dy)
+    assert X_IN0 + 0.5 <= _x <= X_IN1 - POST - 0.5 and Y_IN0 + 0.5 <= _y, "drive hits a wall"
 FLOAT_POST_Z0 = Z_TOP - FLOAT_POST_H                  # wedge tip, at the west wall
 assert FLOAT_POST_Z0 >= FAN_Z0 + FAN["thickness"] + 1, "floating SW post hits the fan"
 assert FLOAT_POST_Z0 >= BOARD_Z + brd.PCB_T + TALLEST + 1, "floating NW post hits the board's parts"
@@ -387,7 +416,7 @@ def build_tray(root, pin_d=PIN_D):
                 ex + (EAR_SLOT_L - EAR_SLOT_D) / 2, Y_FRONT + PANEL_T + 1, z + EAR_SLOT_D / 2, cuts)
     # drive screws from below, counterbored; the drive sits flat on the floor
     for i, (dx, dy) in enumerate(DRIVE_HOLES):
-        x, y = DRIVE_X0 + dx, DRIVE_Y0 + dy
+        x, y = drive_xy(dx, dy)
         cyl(f"drive_hole_{i}", x, y, FLOOR, SCREW_CLEAR, 2 * FLOOR + 2, cuts)
         cyl(f"drive_cbore_{i}", x, y, 0, SCREW_CBORE_D, 2 * SCREW_CBORE_H, cuts)
     # lid screw pilots in corner posts
@@ -446,13 +475,15 @@ def build_context(root, board_glb, fan_glb):
     """Board, drive and fan: assembly/preview only, not printed."""
     board_objs = import_glb(board_glb, root, (0, 0, BOARD_Z))
     fan_objs = import_glb(fan_glb, root, (FAN_X0, FAN_Y0, FAN_Z0))
-    drive = box("drive_2_5in", DRIVE_X0, DRIVE_Y0, FLOOR,
-                DRIVE_X0 + DRIVE_SX, DRIVE_Y0 + DRIVE_SY, FLOOR + DRIVE_T, root)
+    # built in the drive frame, then turned and moved into place
+    drive = box("drive_2_5in", 0, 0, FLOOR, DRIVE_SX, DRIVE_SY, FLOOR + DRIVE_T, root)
     drive.data.materials.append(material("drive", (0.25, 0.27, 0.3)))
-    xe = DRIVE_X0 + DRIVE_SX   # SATA data+power connector, east end (visual only)
-    sata = box("drive_sata_connector", xe - 4, DRIVE_Y0 + 8, FLOOR + 1,
-               xe + 0.5, DRIVE_Y0 + 8 + 40, FLOOR + DRIVE_T - 1.5, root)
+    sata = box("drive_sata_connector", DRIVE_SX - 4, 8, FLOOR + 1,   # SATA data+power, connector end (visual only)
+               DRIVE_SX + 0.5, 8 + 40, FLOOR + DRIVE_T - 1.5, root)
     sata.data.materials.append(material("sata", (0.95, 0.85, 0.2)))
+    x0, y0 = drive_xy(0, 0)
+    for o in (drive, sata):
+        o.data.transform(Matrix.Translation((x0, y0, 0)) @ Matrix.Rotation(math.radians(DRIVE_ANGLE), 4, "Z"))
     return board_objs + fan_objs + [drive, sata]
 
 
@@ -571,7 +602,7 @@ def build_tray_rig(tray, root):
     root.objects.link(rig)
     keep_parts = new_coll("_keep_parts", work)
     holes = [(x, y) for x, y, _ in brd.HOLES_MM]
-    drive = [(DRIVE_X0 + dx, DRIVE_Y0 + dy) for dx, dy in DRIVE_HOLES]
+    drive = [drive_xy(dx, dy) for dx, dy in DRIVE_HOLES]
     for i, (x, y) in enumerate(holes):
         cyl(f"keep_h{i}", x, y, Z_TOP / 2, STANDOFF_D + 3, Z_TOP + 2, keep_parts)
     for i, (x, y) in enumerate(FAN_HOLES):
@@ -756,7 +787,8 @@ def main(outdir):
         f.write(f"body: {BODY_W:.1f} W x {Y_FRONT - Y_OUT0 + PANEL_T:.1f} D x {PANEL_H} H mm (depth incl. panel)\n")
         f.write(f"board bottom at Z {BOARD_Z:.1f}, tallest part top at Z {BOARD_Z + brd.PCB_T + TALLEST:.1f}, "
                 f"lid underside at Z {Z_TOP:.1f}\n")
-        f.write(f"drive: X {DRIVE_X0}-{DRIVE_X0 + DRIVE_SX:.1f}, Y {DRIVE_Y0}-{DRIVE_Y0 + DRIVE_SY:.1f}, "
+        f.write(f"drive: {DRIVE_ANGLE:.0f} deg, centre X {DRIVE_C[0]:.1f} Y {DRIVE_C[1]:.1f}, connector end centre "
+                f"X {drive_xy(DRIVE_SX, DRIVE_SY / 2)[0]:.1f} Y {drive_xy(DRIVE_SX, DRIVE_SY / 2)[1]:.1f}, "
                 f"Z {FLOOR}-{FLOOR + DRIVE_T}\n")
         f.write(f"fan: X {FAN_X0:.1f}-{FAN_X0 + FAN['width_x']:.1f}, Y {FAN_Y0:.1f}-{FAN_Y0 + FAN['depth_y']:.1f}, "
                 f"Z {FAN_Z0:.1f}-{FAN_Z0 + FAN['thickness']:.1f}; gap to tab {NOTCH_X - FAN_X0 - FAN['width_x']:.1f}\n")
