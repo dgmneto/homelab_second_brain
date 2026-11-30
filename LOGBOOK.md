@@ -4,6 +4,18 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Apple TV + Tailscale: controlled A/B test (in progress)
+Method: from casaos, temporary `/128` routes for each tado address via the Apple TV link-local `fe80::189f:c96:5398:f346`, 10 pings each, routes removed
+right after (script pattern: `ip -6 route add <addr>/128 via <atv ll> dev enp3s0 metric 1`). casaos has no tcpdump. Addresses come from `avahi-browse -rpt _matter._tcp`
+on homelab-notebook (avahi is there since the OTBR module). The Office TRV was re-paired by the user (HA **node 11** from 22:43; node 9 is stale and should be deleted in HA).
+| Apple TV Tailscale state | via Apple TV |
+|---|---|
+| off (baseline) | 5/5 nodes, 0 % loss |
+| connected, subnets off, DNS off, no exit node | 5/5, 0 % |
+| + Use Tailscale subnets | 5/5, 0 % (casaos advertises only IPv4 subnets) |
+| + Use Tailscale DNS | **6/6** (incl. node 11), 0 %; also 6/6 via the laptop BR; all HA nodes subscribed |
+Next: exit node. Side finding: casaos keeps only one RIO route into Thread (the last advertiser wins), so its path flips between the BRs.
+
 ## 2026-11-30 — Apple TV unplugged: laptop OTBR failover verified; Office TRV re-pair via tado
 The user is re-pairing the Office TRV (node 9, which dropped from HA at 21:59) in the tado app; two attempts failed while the Apple TV was up. Logs: the device at `0x6c03` with NoAck storms was the
 user's iPhone on Thread (it talked to 3 TRVs on :5540), not the TRV. Likely cause: tado pairing needs cloud access via NAT64, which was the Apple TV's (broken forwarding).
