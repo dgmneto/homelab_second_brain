@@ -4,6 +4,12 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-11-30 — Removed the thread-route-pin service (user didn't want custom routing); Apple TV dependency audit
+At the user's request, removed `thread-route-pin` from `home-automation.nix`, deployed (switch OK), and deleted the metric-50 route; the ECMP RA route is back.
+After restarting matter-server, nodes 2/3/8/9 subscribed but **7 + 10 did not**: the devices hashed to the Apple TV are unreachable again, and the user reports the tado
+app shows no devices. That's the Apple TV-forwarding symptom (tailnet shows `apple-tv` online). The MR5U has no NAT64 option (SMLIGHT UI fw v3.2.6.dev3, no OTBR REST endpoint).
+Apple TV dependency table added to services/thread/README.md.
+
 ## 2026-11-30 — Thread: SLZB-MR5U made the primary BR for HA (permanent route pin)
 The user pointed out that the MR5U is the dedicated BR, so routing through it isn't a temporary stopgap. New NixOS `thread-route-pin` service + 30 s timer
 (`home-automation.nix`): pins `fde9:b6c5:757::/64` via the MR5U link-local at metric 50 while its OTBR `/node/state` is router/leader, and unpins otherwise.

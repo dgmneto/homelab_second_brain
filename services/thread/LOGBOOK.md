@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches the **Thread** network / border routers.
 See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-11-30 — Route pin removed; Apple TV dependency audit
+Pin removed (user: no custom routing). Nodes 7/10 are unreachable again via ECMP, and the tado app shows no devices. The MR5U offers no NAT64. Added the "What depends on the Apple TV" table to the README.
+
 ## 2026-11-30 — MR5U = primary BR for LAN→Thread
 homelab-notebook now pins the OMR route to the MR5U (`thread-route-pin.timer`) instead of using ECMP over both BRs. Reason: Tailscale on the Apple TV breaks its forwarding,
 and today's reboots had wiped the manual pin, so nodes 7 and 10 went down. Thread network, leader and pairings are unchanged. All 6 tado devices resubscribed.

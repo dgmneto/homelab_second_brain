@@ -3,6 +3,9 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-11-30 — Deploy: removed thread-route-pin
+Removed the service and timer from `home-automation.nix`, switched via systemd-run (OK), and ran `ip -6 route del … metric 50` by hand. Restarted matter-server.
+
 ## 2026-11-30 — Deploy: thread-route-pin service/timer
 `home-automation.nix`: new oneshot `thread-route-pin` + timer (OnBootSec/OnUnitActiveSec 30 s). systemd-run switch succeeded; the timer is active, and the route
 `fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev lan0 metric 50` is present. matter-server restarted by hand.
