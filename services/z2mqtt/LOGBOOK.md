@@ -3,6 +3,16 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **z2mqtt** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-12-01 — OTA: 4 ZBMINIL2 to 4354, Hue blinds switch scheduled
+Babysat the pending OTAs one at a time from homelab-notebook (`sudo sh zq.sh bridge/request/device/ota_update/update '{"id":"<name>"}'`).
+A batch of 5 started together at 2026-11-30 22:57 left 2 running and 3 failed (`Device didn't respond`, `ABORT`).
+- Office/Lights + Little Room/Lights: 4110→4354, done 00:09 (4413 s / 4431 s, in parallel).
+- Guest Room/Lights: 4110→4354, done 01:28 (4388 s, alone; running alone isn't faster).
+- Entry Hall/Ligths: 4110→4354, done 03:03 (4404 s).
+- Loft Bedroom/Blinds Switch (Hue switch module, battery): `update` → `Device didn't respond to OTA request` again at 03:26. Used
+  `bridge/request/device/ota_update/schedule` instead (z2m log: `Scheduled OTA update … on next request from device`). It runs when the device next
+  queries for an image. Pressing the switch wakes it.
+
 ## 2026-11-30 — Entry Hall/Ligths (ZBMINIL2) re-paired via 10 wall-switch toggles
 Orphaned again (commands `Delivery failed`, two OTA attempts got no response). The user's breaker cycle gave no rejoin. I opened permit_join via MQTT, and the user toggled the wall switch 10×:
 it joined and configured at 23:07:23, then **left at 23:07:33** (the reset finished after the early rejoin). I reopened permit_join: it joined fresh, the interview and configure succeeded,
