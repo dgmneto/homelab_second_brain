@@ -5,8 +5,8 @@ changed, why, commands run on the server, and the verified outcome. Per-service 
 the matching `services/<svc>/LOGBOOK.md`.
 
 ## 2026-12-01 — Zigbee OTA babysitting (homelab-notebook z2m)
-Updated 4 ZBMINIL2 switches one at a time (4110→4354, about 74 min each). The Hue blinds switch is a sleepy device, so its OTA is scheduled for the
-next time it wakes. Detail: services/z2mqtt/LOGBOOK.md.
+Updated 4 ZBMINIL2 switches one at a time (4110→4354, about 74 min each). The Hue blinds switch is a sleepy device: its scheduled OTA ran by itself
+04:54–05:15. All done. Detail: services/z2mqtt/LOGBOOK.md.
 
 ## 2026-11-30 — Entry Hall/Ligths (ZBMINIL2) re-paired via 10 wall-switch toggles
 Orphaned again (commands `Delivery failed`, two OTA attempts got no response). The user's breaker cycle gave no rejoin. I opened permit_join via MQTT, and the user toggled the wall switch 10×:
