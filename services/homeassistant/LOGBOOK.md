@@ -3,6 +3,16 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **homeassistant** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-12-02 — SimpliSafe: Python deps added, config flow left to the user
+Request: add the built-in `simplisafe` integration. Nix HA can't pip-install, so `"simplisafe"` went into `extraComponents`
+in `hosts/homelab-notebook/nixos/home-automation.nix` (box backup `home-automation.nix.bak-pre-simplisafe-20261202`) and was deployed
+(host LOGBOOK). Verified: HA restarted 10:10:53 GMT, `/` answers 200, and the running HA's PYTHONPATH (`/proc/<pid>/environ`) holds
+`python3.14-simplisafe-python-2026.09.0`. No simplisafe config entry existed before. **Not done:** the config entry itself.
+The flow is OAuth: HA shows a SimpliSafe login link; after login the browser lands on a `com.simplisafe.mobile://…?code=…` URL
+that it can't open, and that code is pasted back into HA. That needs the user's SimpliSafe login, so the user does it.
+Gotcha found on the way: `sudo <HA's /proc/<pid>/exe> -c 'import simplipy'` fails with ModuleNotFoundError even when the lib is
+installed. That's the bare python3.14; the deps come from the `.hass-wrapped` wrapper's PYTHONPATH. Check `/proc/<pid>/environ` instead.
+
 ## 2026-11-30 — Office TRV: stale node 9 removed, dashboard repointed to node 11
 The user factory-reset and re-paired the Office TRV with every controller; it is HA **node 11** (Thread host `16CDB531E0C282AC`). HA put node 11 on the same device as node 9
 (the serial matched). With HA stopped: matter-server ws `remove_node` 9 (removed; RemoveFabric failed as expected, since the device was reset). Then deleted node 9's 8 entities and its

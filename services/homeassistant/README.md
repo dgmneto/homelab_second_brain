@@ -81,6 +81,11 @@ Home Assistant — central home-automation hub. Integrates Zigbee devices (via M
 >
 > - **`smlight` config entry removed 2026-11-26** (it was the retired SLZB-06M `.228`; 22 entities + device deleted offline, backups
 >   `core.*.bak-pre-smlight-rm-20261126`). The SLZB-MR5U `.121` is not in HA; add it via Settings → Integrations if you want its sensors.
+> - **SimpliSafe** (since 2026-12-02): built-in `simplisafe` integration (cloud, `simplisafe-python` via `extraComponents`).
+>   Add it in Settings → Integrations: HA gives a SimpliSafe login link; after login the browser shows an error page on a
+>   `com.simplisafe.mobile://…?code=…` URL. Copy the `code` (from the address bar, or DevTools → Network on Chrome) into HA.
+>   It needs the user's SimpliSafe login, so the user does it. Checking a Nix-supplied lib: the bare `/proc/<pid>/exe` python
+>   **can't** import it. Deps are on the wrapper's PYTHONPATH (`sudo cat /proc/<pid>/environ | tr '\0' '\n' | grep <lib>`).
 > - **Shelly devices** (Bike Charger plug, since 2026-11-26): built-in `shelly` integration; the idle cut-off runs on the plug, not
 >   in HA. See [../shelly/README.md](../shelly/README.md).
 >

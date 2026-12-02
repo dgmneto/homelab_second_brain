@@ -4,6 +4,10 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-12-02 — Home Assistant: SimpliSafe integration enabled (Nix deps deployed)
+Added `simplisafe` to HA `extraComponents` and deployed to homelab-notebook. The config entry still has to be created
+by the user in the UI (OAuth code paste). Detail in `services/homeassistant/LOGBOOK.md`.
+
 ## 2026-12-02 — Rack case (homelab-notebook): fan exhaust slots 5 mm lower
 Last fit fix from the tray_rig test print. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
 

@@ -3,6 +3,11 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-12-02 — Deploy: HA extraComponents += simplisafe
+Pre-check: box `~/nixos` vs repo, only the known `hermes.nix` drift differs, so only `home-automation.nix` was copied (backup
+`home-automation.nix.bak-pre-simplisafe-20261202`; box diff = the one added line). systemd-run switch: success in 1m16s, peak 2.1G, no swap.
+HA restarted 10:10:53 GMT and serves 200. Detail in `services/homeassistant/LOGBOOK.md`.
+
 ## 2026-11-30 — Deploy: OpenThread border router (openthread.nix)
 New module file + flake import (box backup `flake.nix.bak-pre-otbr-20261130`). Built first (`nixos-rebuild build`), then two systemd-run switches (the second added NM
 `ipv6.route-metric=300` + `nmcli device reapply lan0`). New services: otbr-agent, otbr-rcp-bridge, avahi-daemon (enabled by the module); `networking.nat` on; ipv4+ipv6 forwarding = 1;

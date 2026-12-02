@@ -242,6 +242,7 @@ in
           "ping" # PC on/off status sensor
           "shelly" # Bike Charger plug (Shelly Plus Plug UK, 192.168.11.252)
           "command_line" # Satisfactory server status sensor (ssh to divinos-pc)
+          "simplisafe" # SimpliSafe alarm (cloud API, simplisafe-python); config flow = OAuth code paste
         ];
         # octopus_energy moved to HACS 2026-11-10: the Nix copy was a read-only store symlink, so
         # HACS updates failed (Errno 13 on its /tmp backup). Its only requirement, pydantic, is below.
