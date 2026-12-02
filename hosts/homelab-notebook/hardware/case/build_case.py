@@ -16,7 +16,7 @@ Layout:
     and H5, connector end pointing south-east toward the SATA ribbon header on
     the tab's south edge (east-west it was out of the ribbon's reach).
   * Stock blower fan (fan/, traced from photos) lives in the SW notch, its
-    bottom flush with the board top, on two posts pinned through its holes, outlet against the
+    ear tabs on the board-top level, on two posts pinned through its holes, outlet against the
     west wall. Forced air path, as in the
     laptop: intake grill in the lid above the CPU block -> CPU block -> fan ->
     exhaust grill in the west wall beside the notch. No other vents, so the
@@ -32,7 +32,7 @@ case rests on).
 Test first: pin_gauge.stl, a row of pins around the hole size to pick a snug
 PIN_D;
 fit_test.stl (panel strip + the H1/H2 board mounts on a light frame, lowered) to
-check the port openings against the real board (snug PIN_D pins: two pins must hold it square);
+check the port openings against the real board (H1/H2 have no pins now, so it no longer locates the board: superseded by tray_rig);
 tray_rig.stl, the whole tray at full height cut to a skeleton (all board, fan and
 drive mounts, the port/button panel strip, the SW fan corner on a bar frame): the
 fast full-fit check before printing the real tray;
@@ -69,6 +69,7 @@ BODY_W = 220.0             # max between 10" rails is ~222
 WALL = 2.5
 FLOOR = 2.5
 LID_T = 2.0
+LID_CLEAR = 0.3            # lid north edge short of the front panel's inner face, so it drops in
 GAP_SOUTH = 15.0           # room south of the board for cable loops
 
 # ---------------------------------------------------------------- drive (SFF-8201)
@@ -100,8 +101,7 @@ GAUGE_PINS = [3.20 + 0.05 * i for i in range(9)]   # 3.20 .. 3.60
 
 # ---------------------------------------------------------------- lid
 POST = 7.0                 # corner posts for lid screws
-FLOAT_POST_H = 8.0         # west lid posts hang this far below the lid (wedge 7 + 1 straight);
-                           # was 10, cut so the SW one clears the raised fan
+FLOAT_POST_H = 10.0        # west lid posts hang this far below the lid (wedge 7 + 3 straight)
 VENT_W, VENT_PITCH = 3.0, 6.0
 PORT_MARGIN = 1.0
 # Fit test 1: board 3.5 mm north, ports into the panel. Port fronts end this far
@@ -115,7 +115,7 @@ CABLE_HOLE_W, CABLE_HOLE_H = 16.0, 14.0
 CABLE_HOLE_EAST = 17.1     # hole centre west of the SE post
 # Power button: 12 mm momentary (self-reset, 1NO) metal push button through the front
 # panel, wired to the keyboard FFC's power pins via a breakout. Body behind the panel
-# ~25 mm, nut ~16 mm across corners (estimates until the part is measured).
+# ~25 mm, nut ~17 mm across corners (estimates until the part is measured).
 BUTTON_HOLE_D = 12.3
 BUTTON_NUT_D, BUTTON_DEPTH = 17.0, 25.0
 # ---------------------------------------------------------------- rear support brackets
@@ -175,8 +175,6 @@ def drive_clearance(x, y):
 # Solved in the photo frame; levelled with the board (brd.level).
 FAN = json.load(open(os.path.join(HERE, "..", "fan", "out", "fan.json")))
 FAN_HOLES = [brd.level(*p) for p in [(60.26, 52.12), (11.36, -11.08)]]   # F1 (screw ear), F2
-VENT_DROP = 5.0                                      # west exhaust slots this far below the fan's
-                                                     # model height: lined up with the real outlet (tray_rig print)
 FAN_GAP = 0.5                                        # outlet face -> inner west wall
 FAN_X0, FAN_Y0 = (sum(m[i] - f[i] for m, f in zip(FAN_HOLES, FAN["holes"])) / 2 for i in (0, 1))
 
@@ -197,8 +195,11 @@ _cpu = next(r for n, r, _, _ in brd.PARTS if n == "cpu_heatplate")
 CPU_RECT = brd.rect_mm(*_cpu)
 TALLEST = max([p[3] for p in brd.PORTS] + [p[2] for p in brd.PARTS])
 
-FAN_Z0 = BOARD_Z + brd.PCB_T                         # fan bottom flush with the board top: top-flush
-                                                     # (first tray print) sat a fan height too low
+FAN_POST_TOP = BOARD_Z + brd.PCB_T                   # fan ears rest here (board top): fan posts end, pins start
+# The fan's screw holes are in ears at its top, so the body hangs below the post tops.
+# Measured on the tray_rig print: fan bottom 22.0 mm above the case bottom.
+FAN_Z0 = 22.0                                        # fan body bottom
+assert FAN_Z0 <= FAN_POST_TOP <= FAN_Z0 + FAN["thickness"], "fan ears outside the fan body"
 # Posts were 7.0: too fat under the fan's ears (first tray print). Halved their excess
 # over the pin: 2.55 + (7.0 - 2.55) / 2.
 FAN_POST_D = 4.8
@@ -210,14 +211,14 @@ assert FAN_Y0 >= Y_IN0 + 0.3, "fan hits the rear wall"
 assert FAN_Y0 + FAN["depth_y"] <= NOTCH_Y - 0.3, "fan hits the board's south edge"
 assert min(_xs) >= X_IN0 + 1.0, "board hits the west wall"
 for _n, (_x, _y) in [(f"H{i + 1}", h[:2]) for i, h in enumerate(brd.HOLES_MM)] + [("F1", FAN_HOLES[0]), ("F2", FAN_HOLES[1])]:
-    assert drive_clearance(_x, _y) >= (STANDOFF_D if _n[0] == "H" else 7.0) / 2 + 0.5, f"drive hits {_n}"
+    assert drive_clearance(_x, _y) >= (STANDOFF_D if _n[0] == "H" else FAN_POST_D) / 2 + 0.5, f"drive hits {_n}"
 for _dx, _dy in [(0, 0), (DRIVE_SX, 0), (0, DRIVE_SY), (DRIVE_SX, DRIVE_SY)]:
     _x, _y = drive_xy(_dx, _dy)
     assert X_IN0 + 0.5 <= _x <= X_IN1 - POST - 0.5 and Y_IN0 + 0.5 <= _y, "drive hits a wall"
 FLOAT_POST_Z0 = Z_TOP - FLOAT_POST_H                  # wedge tip, at the west wall
 assert FLOAT_POST_Z0 >= FAN_Z0 + FAN["thickness"] + 1, "floating SW post hits the fan"
 assert FLOAT_POST_Z0 >= BOARD_Z + brd.PCB_T + TALLEST + 1, "floating NW post hits the board's parts"
-assert FLOAT_POST_H >= POST + 1, "floating post too short for its wedge"
+assert FLOAT_POST_H >= POST + 2, "floating post too short for its wedge"
 assert BUTTON_X - BUTTON_NUT_D / 2 >= BOARD_EAST + 3, "power button nut hits the board"
 assert BUTTON_X + BUTTON_NUT_D / 2 <= X_IN1 - POST - 3, "power button nut hits the NE post"
 assert PANEL_H / 2 + BUTTON_NUT_D / 2 <= Z_TOP - 1, "power button nut hits the lid"
@@ -384,8 +385,8 @@ def build_tray(root, pin_d=PIN_D):
         else:
             box(f"post_{i}", px, py, FLOOR - 0.01, px + POST, py + POST, Z_TOP, adds)
     for i, (hx, hy) in enumerate(FAN_HOLES):
-        cyl(f"fan_post_{i}", hx, hy, (FLOOR + FAN_Z0) / 2, FAN_POST_D, FAN_Z0 - FLOOR + 0.01, adds)
-        pin(f"fan_pin_{i}", hx, hy, FAN_Z0 - 0.01, FAN_PIN_D, FAN_PIN_H + 0.01, adds)
+        cyl(f"fan_post_{i}", hx, hy, (FLOOR + FAN_POST_TOP) / 2, FAN_POST_D, FAN_POST_TOP - FLOOR + 0.01, adds)
+        pin(f"fan_pin_{i}", hx, hy, FAN_POST_TOP - 0.01, FAN_PIN_D, FAN_PIN_H + 0.01, adds)
     boolean(tray, "UNION", adds)
 
     cuts = new_coll("_cuts", work)
@@ -438,7 +439,7 @@ def build_tray(root, pin_d=PIN_D):
     # fan exhaust: west wall, sized to the fan's outlet only so all air takes the CPU path
     oy0, oy1 = FAN["outlet"]["y"]
     vent_slots("west_vent_", cuts, "Y", FAN_Y0 + oy0 + 1, FAN_Y0 + oy1 - 1,
-               (X_OUT0 - 1, X_IN0 + 1), None, z0=FAN_Z0 + 0.8 - VENT_DROP, z1=FAN_Z0 + FAN["thickness"] - 0.8 - VENT_DROP)
+               (X_OUT0 - 1, X_IN0 + 1), None, z0=FAN_Z0 + 0.8, z1=FAN_Z0 + FAN["thickness"] - 0.8)
     boolean(tray, "DIFFERENCE", cuts)
 
     bpy.data.collections.remove(work)
@@ -447,7 +448,7 @@ def build_tray(root, pin_d=PIN_D):
 
 def build_lid(root):
     work = new_coll("_work", root)
-    lid = box("Lid", X_OUT0, Y_OUT0, Z_TOP, X_OUT1, Y_FRONT, PANEL_H, root)
+    lid = box("Lid", X_OUT0, Y_OUT0, Z_TOP, X_OUT1, Y_FRONT - LID_CLEAR, PANEL_H, root)
     cuts = new_coll("_cuts", work)
     for i, (px, py) in enumerate(post_xy()):
         cyl(f"lid_hole_{i}", px + POST / 2, py + POST / 2, Z_TOP + LID_T / 2, SCREW_CLEAR, LID_T + 2, cuts)
@@ -560,20 +561,20 @@ def build_fit_test(tray, root, name="Fit_test", ports=None, label=None):
     return fit
 
 
-FAN_RIG_POST = 3.0
+FAN_RIG_POST = 3.0        # fan post height in fan_rig (board standoffs keep their offset)
 # tray_rig: as little plastic as still stands (fit check only, not structural)
 RIG_BAR_W = 4.0           # floor bars
 RIG_PAD = 1.0             # floor pad around a standoff / post, beyond its diameter
 RIG_TUBE_WALL = 1.2       # board standoffs printed as tubes, open underneath
-RIG_TUBE_ROOF = 1.5       # solid under the pin        # fan post height in fan_rig (board standoffs keep their offset)
+RIG_TUBE_ROOF = 1.5       # solid under the pin
 
 
 def build_fan_rig(root):
     """fan_rig.stl: the two fan posts + pins and the board's H4/H7 standoffs + pins
     (the holes the fan was triangulated against) on a light bar frame, everything
     lowered by the same amount. Drop the board on H4/H7 and the fan on its pins:
-    checks fan pin fit, fan position against the board, and fan top vs board top."""
-    zf = FAN_Z0 - FAN_RIG_POST                         # posts start here
+    checks fan pin fit and fan position against the board."""
+    zf = FAN_POST_TOP - FAN_RIG_POST                         # posts start here
     zb = zf - FIT_BASE_T                               # bottom of the frame
     P = {"F1": FAN_HOLES[0], "F2": FAN_HOLES[1],
          "H4": brd.HOLES_MM[3][:2], "H7": brd.HOLES_MM[6][:2]}
@@ -586,8 +587,8 @@ def build_fan_rig(root):
     for n, (x, y) in P.items():
         cyl(f"pad_{n}", x, y, zb + FIT_BASE_T / 2, (FAN_POST_D if n[0] == "F" else STANDOFF_D) + 3, FIT_BASE_T, add)
         if n[0] == "F":
-            cyl(f"post_{n}", x, y, (zb + FIT_BASE_T + FAN_Z0) / 2 - 0.01, FAN_POST_D, FAN_Z0 - zb - FIT_BASE_T + 0.02, add)
-            pin(f"pin_{n}", x, y, FAN_Z0 - 0.01, FAN_PIN_D, FAN_PIN_H + 0.01, add)
+            cyl(f"post_{n}", x, y, (zb + FIT_BASE_T + FAN_POST_TOP) / 2 - 0.01, FAN_POST_D, FAN_POST_TOP - zb - FIT_BASE_T + 0.02, add)
+            pin(f"pin_{n}", x, y, FAN_POST_TOP - 0.01, FAN_PIN_D, FAN_PIN_H + 0.01, add)
         else:
             cyl(f"post_{n}", x, y, (zb + FIT_BASE_T + BOARD_Z) / 2 - 0.01, STANDOFF_D, BOARD_Z - zb - FIT_BASE_T + 0.02, add)
             pin(f"pin_{n}", x, y, BOARD_Z - 0.01, PIN_D, brd.PCB_T + PIN_ABOVE + 0.01, add)
@@ -805,6 +806,7 @@ def main(outdir):
                 f"Z {FLOOR}-{FLOOR + DRIVE_T}\n")
         f.write(f"fan: X {FAN_X0:.1f}-{FAN_X0 + FAN['width_x']:.1f}, Y {FAN_Y0:.1f}-{FAN_Y0 + FAN['depth_y']:.1f}, "
                 f"Z {FAN_Z0:.1f}-{FAN_Z0 + FAN['thickness']:.1f}; gap to tab {NOTCH_X - FAN_X0 - FAN['width_x']:.1f}\n")
+        f.write(f"fan posts/pins: top Z {FAN_POST_TOP:.1f}; west exhaust slots Z {FAN_Z0 + 0.8:.1f}-{FAN_Z0 + FAN['thickness'] - 0.8:.1f}\n")
         cx = X_IN1 - POST - CABLE_HOLE_EAST
         f.write(f"power button hole: {BUTTON_HOLE_D} mm, front panel, center X {BUTTON_X:.1f} Z {PANEL_H / 2:.1f}\n")
         f.write(f"rear Ethernet cable hole: {CABLE_HOLE_W} x {CABLE_HOLE_H} mm, center X {cx:.1f} Z {(FLOOR + Z_TOP) / 2:.1f}\n")

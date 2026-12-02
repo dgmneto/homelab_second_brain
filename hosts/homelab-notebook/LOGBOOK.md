@@ -20,6 +20,18 @@ Removed the service and timer from `home-automation.nix`, switched via systemd-r
 `home-automation.nix`: new oneshot `thread-route-pin` + timer (OnBootSec/OnUnitActiveSec 30 s). systemd-run switch succeeded; the timer is active, and the route
 `fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev lan0 metric 50` is present. matter-server restarted by hand.
 
+## 2026-12-02 — Rack case: fan modelled from measurement; review fixes
+An adversarial review session ran before the full tray print and found 1 blocker. The exhaust slots had been lowered 5 mm by eye (`VENT_DROP`) and overlapped the fan model by only 0.7 mm. The user measured on the tray_rig print: fan bottom **22.0 mm above the case bottom**. Its screw ears sit on the post tops at the board-top level (Z 26.1), so the body hangs ~4 mm below them.
+`hardware/case/build_case.py`:
+- `FAN_POST_TOP` (board top, posts/pins: unchanged from the tested rig) split from `FAN_Z0` = 22.0 (fan body).
+- `VENT_DROP` removed. Slots follow the fan again: Z 22.8-27.7, 0.9 mm above the eyeballed position.
+- Fan body is now Z 22.0-28.5, so `FLOAT_POST_H` is back to 10 mm (tip Z 31.7, 3.2 mm over the fan; screw bite back to ~6.5 mm).
+- Lid 0.3 mm short of the front panel (`LID_CLEAR`; it was flush, Y max now 217.39).
+- Stale comments fixed: drive-vs-fan-post assert uses `FAN_POST_D`, fit_test docstring, nut 17 mm, `FAN_RIG_POST` comment.
+- `dimensions.txt` now prints the slot Z.
+The user confirmed the SSD was screwed in with the cable connected on the rig. Rebuilt (tray 238.0 cm3, manifold).
+Not done (review should-fixes, left for the user): lid lip/ribs against flex; plug the rear cable hole (and the unused RJ45 opening) so air takes the CPU path; keep the rack unit above empty or vented; M3x6-8 screws in the west lid posts if pilots strip. First print for: lid, east posts, rear wall, rack ears, full floor.
+
 ## 2026-12-02 — Rack case: fan exhaust slots 5 mm lower
 Test print of the slim tray_rig: everything fit except the west-wall exhaust slots, which didn't line up with the real fan's outlet. The user first said 50 mm; that is impossible (wall 41.7 mm tall), and they confirmed they meant 5 mm. New `VENT_DROP = 5.0` in `hardware/case/build_case.py`. Slots are now at Z 21.9-26.8, while the fan model stays at Z 26.1-32.6. The fan's model height may be what's off; if the next print shows the fan itself sits lower, lower `FAN_Z0` and drop `VENT_DROP`. Rebuilt; tray_rig 34.0 cm3. Checked in a west-side render. Not printed yet.
 
