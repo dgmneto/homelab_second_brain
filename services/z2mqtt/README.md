@@ -170,5 +170,6 @@ yields **two** quick `left_press`/`left_press_release` pairs ~0.1 s wide and 0.2
 **z2m's `device_mode` in the state is only its cache** (it showed `dual_push_button` throughout), so it won't tell you this. Fix: write
 `{"device_mode":"dual_push_button"}` to `…/Blinds Switch/set`, but the module is sleepy: writes and `get`s fail with `Delivery failed` unless it was
 just woken by a press. Use the retry loop [`tools/blinds-mode.sh`](tools/blinds-mode.sh) (`sudo nohup sh ~/blinds-mode.sh 3600 &` on the box) and press the switch. A
-successful write logs no error **and** republishes the device state; "no error" alone is not success (a pending write logs nothing).
+successful write logs no error **and** republishes the device state; "no error" alone is not success (a pending write logs nothing). **After ~30 min of failed retries (2026-12-02 00:56) herdsman stopped failing the writes and holds them in a queue** (no error, no success logged)
+until the device next talks. From then on, more retries only stack up duplicates: stop the loop and wait for a button press.
 **Not related:** `Loft Bedroom/Switch` (Candeo dimmer) publishes about 0.2 msg/s (electrical-measurement reports). It's noisy but harmless.

@@ -8,7 +8,8 @@ User: blinds switch only works for down. Journal: last `right_press` 11-26 10:48
 short pairs (rocker-mode edge reporting). Diagnosis: the module lost its `dual_push_button` mode (factory `single_rocker`), not caused by the
 12-01 OTA. z2m's cached `device_mode` still read `dual_push_button`. `get device_mode` → `Delivery failed` (asleep). Started a set-retry loop on the box
 (`tools/blinds-mode.sh`). The first version's success check (no error within 12 s) gave a false OK at 23:54:01; it now also requires z2m's state republish.
-Pending: the write lands only after a press wakes the module; verify with a `right_press` in the journal.
+12-02: 132 `Delivery failed` (00:23–00:55, module never pressed), then from 00:56 no more errors: herdsman queued the writes for the next check-in.
+Stopped the loop at 01:31. Pending: the next press should deliver the queued write; verify with a `right_press` in the journal.
 
 ## 2026-12-01 — OTA: 4 ZBMINIL2 to 4354, Hue blinds switch to 33576193
 Babysat the pending OTAs one at a time from homelab-notebook (`sudo sh zq.sh bridge/request/device/ota_update/update '{"id":"<name>"}'`).
