@@ -2,6 +2,18 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-12-02 — Investigation: Flow Free still shows ads (iPhone on Wi-Fi, DNS = Pi-hole only)
+Phone Wi-Fi DNS is Manual `192.168.11.21` only (screenshot 17:31); Pi-hole saw 1265 queries from
+`192.168.11.138` in the last hour (385 blocked). Flow Free launched 17:30:29 (`bigduckgames.s3.amazonaws.com`):
+**every** ad-SDK lookup in that launch was gravity-blocked (status 1) — AppLovin (`ms`/`ms4`/`d`/`rt`/`sts`/
+`prod-mediate-events`), Unity (`gateway.unityads.unity3d.com`), Vungle, Mintegral/`rayjump`/`mtgglobals`, Moloco,
+BidMachine, inner-active, Appodeal, Amazon APS, `pubads`/`googleads.g.doubleclick.net`, AppsFlyer, SafeDK. Only
+non-Apple allows were firebaseremoteconfig, fonts.googleapis.com, gstatic. So ads seen are **cached creatives**
+(mediation SDKs pre-download video/playable ads to disk — from cellular or earlier sessions) or were seen off
+home Wi-Fi: `tailscale dns status` still says "no resolvers configured" (global nameserver fix from 11-29 not
+done). Advised: delete + reinstall Flow Free while on home Wi-Fi to purge the cache; set the Tailscale global
+nameserver. No config change. README gotcha added.
+
 ## 2026-11-29 — Root cause: Tailscale global nameserver missing (no Pi-hole off home Wi-Fi)
 Proved Pi-hole itself is correct: of 330 domains the iPhone resolved via Pi-hole since 10:15, 0 are on HaGeZi
 Pro (230,523 `||domain^` entries checked, parent-domain matching). Home blocking 40–47%/h (19–20h).

@@ -4,6 +4,10 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-12-02 — Pi-hole: Flow Free ads investigation (no change)
+All of Flow Free's ad-SDK lookups were blocked by Pi-hole at launch; visible ads are cached creatives (or seen off
+Wi-Fi — Tailscale global nameserver still unset). Detail in `services/pihole/LOGBOOK.md`.
+
 ## 2026-12-02 — Rack case (homelab-notebook): fan from measurement, pre-print review fixes
 Adversarial review before the full tray print. Fan body modelled from the user's measurement; exhaust slots, lid posts and lid clearance fixed. Detail in `hosts/homelab-notebook/LOGBOOK.md`.
 

@@ -67,6 +67,10 @@ Cost: queries answered by AdGuard skip Pi-hole's log/allowlist, and `pi.hole` wo
   through the UDR (2026-11-29). Use **only** Pi-hole (`192.168.11.21` on LAN). Also bypasses: iCloud Private
   Relay (Safari DNS goes via Apple), named Private DNS/DoH in browsers, and ads served from the same domain as
   content (YouTube, Instagram) — DNS can't block those at all.
+- **"App X still shows ads although its ad domains are blocked" = cached creatives.** Game ad SDKs (AppLovin MAX,
+  Unity, Mintegral, Vungle…) pre-download ads to disk whenever DNS lets them (cellular, another VPN, before a list
+  was added) and play them later offline. Check the launch in the FTL db (status 1 for all ad hosts = Pi-hole did
+  its job), then **delete + reinstall the app on Pi-hole Wi-Fi**. Flow Free (2026-12-02) was fully blocked this way.
 - No `dig`/`sqlite3` on the box: `nix-shell -p dnsutils --run 'dig +short @127.0.0.1 doubleclick.net'`;
   per-client counts: `sudo nix-shell -p sqlite --run "sqlite3 -readonly /var/lib/pihole/pihole-FTL.db < q.sql"`
   (pipe the SQL via a file — nested quoting over ssh breaks). The box itself resolves via the router (`getent`
