@@ -15,6 +15,9 @@ Removed the service and timer from `home-automation.nix`, switched via systemd-r
 `home-automation.nix`: new oneshot `thread-route-pin` + timer (OnBootSec/OnUnitActiveSec 30 s). systemd-run switch succeeded; the timer is active, and the route
 `fde9:b6c5:757::/64 via fe80::90da:72ff:fefa:b910 dev lan0 metric 50` is present. matter-server restarted by hand.
 
+## 2026-12-02 — Rack case: fan exhaust slots 5 mm lower
+Test print of the slim tray_rig: everything fit except the west-wall exhaust slots, which didn't line up with the real fan's outlet. The user first said 50 mm; that is impossible (wall 41.7 mm tall), and they confirmed they meant 5 mm. New `VENT_DROP = 5.0` in `hardware/case/build_case.py`. Slots are now at Z 21.9-26.8, while the fan model stays at Z 26.1-32.6. The fan's model height may be what's off; if the next print shows the fan itself sits lower, lower `FAN_Z0` and drop `VENT_DROP`. Rebuilt; tray_rig 34.0 cm3. Checked in a west-side render. Not printed yet.
+
 ## 2026-11-30 — Rack case: tray_rig.stl slimmed to the minimum that stands
 User asked for less plastic on the test print (it only has to stand). `build_tray_rig`: floor bars 6 -> 4 mm (`RIG_BAR_W`), spanning tree only (dropped the extra next-nearest links). Floor pads only 1 mm past each standoff/post (`RIG_PAD`, was 3). Board standoffs are tubes now (1.2 mm wall, open underneath, 1.5 mm solid roof under the pin). Front panel strip is 4 mm deep (was 12). It's full height only around the ports and the button, with a low strip between them. Volume 57.8 -> 34.0 cm3 (Blender export manifold). Checked in a render: one connected piece. Not printed yet.
 

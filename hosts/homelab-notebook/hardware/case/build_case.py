@@ -175,6 +175,8 @@ def drive_clearance(x, y):
 # Solved in the photo frame; levelled with the board (brd.level).
 FAN = json.load(open(os.path.join(HERE, "..", "fan", "out", "fan.json")))
 FAN_HOLES = [brd.level(*p) for p in [(60.26, 52.12), (11.36, -11.08)]]   # F1 (screw ear), F2
+VENT_DROP = 5.0                                      # west exhaust slots this far below the fan's
+                                                     # model height: lined up with the real outlet (tray_rig print)
 FAN_GAP = 0.5                                        # outlet face -> inner west wall
 FAN_X0, FAN_Y0 = (sum(m[i] - f[i] for m, f in zip(FAN_HOLES, FAN["holes"])) / 2 for i in (0, 1))
 
@@ -436,7 +438,7 @@ def build_tray(root, pin_d=PIN_D):
     # fan exhaust: west wall, sized to the fan's outlet only so all air takes the CPU path
     oy0, oy1 = FAN["outlet"]["y"]
     vent_slots("west_vent_", cuts, "Y", FAN_Y0 + oy0 + 1, FAN_Y0 + oy1 - 1,
-               (X_OUT0 - 1, X_IN0 + 1), None, z0=FAN_Z0 + 0.8, z1=FAN_Z0 + FAN["thickness"] - 0.8)
+               (X_OUT0 - 1, X_IN0 + 1), None, z0=FAN_Z0 + 0.8 - VENT_DROP, z1=FAN_Z0 + FAN["thickness"] - 0.8 - VENT_DROP)
     boolean(tray, "DIFFERENCE", cuts)
 
     bpy.data.collections.remove(work)
