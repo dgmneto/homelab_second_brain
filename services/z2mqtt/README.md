@@ -163,4 +163,12 @@ MQTT user (`sudo sh zq.sh <topic-suffix> '<json>'`; reads the password from `sec
 the latest network map in the journal. [`tools/fails.py`](tools/fails.py) = failed set/get per hour and device. Temporary debug logging:
 `bridge/request/options {"options":{"advanced":{"log_level":"debug"}}}` (set back to `info` afterwards; not persisted across the Nix-regenerated config).
 **OTA updates (2026-11-30):** start one with `sudo sh zq.sh bridge/request/device/ota_update/update '{"id":"<name>"}'`. Don't fire several at once: starting 5 together at 22:57 made 3 fail (`Device didn't respond to OTA request`, `ABORT`). Two ZBMINIL2s in parallel do work. A ZBMINIL2 4110→4354 takes about 74 min (5569 chunks), alone or two in parallel. **Battery devices** (e.g. the Hue blinds switch) answer `update` with `Device didn't respond`. Use `bridge/request/device/ota_update/schedule` instead; it starts on the device's next image query, or press the button to wake it. The Hue switch queried by itself about 1.5 h after scheduling, and its update took 20 min. Progress without the UI: `update` in `/var/lib/zigbee2mqtt/state.json`, or `journalctl -u zigbee2mqtt | grep "OTA update of"`.
+**Loft Bedroom/Blinds Switch (Hue wall switch module 929003017102, `0x001788010e784d36`) — "only one button works" (2026-12-01):** HA automations
+`Open blinds with switch` = `right_press`, `Close blinds with switch` = `left_press`. If only `left_press` ever arrives, and each physical press
+yields **two** quick `left_press`/`left_press_release` pairs ~0.1 s wide and 0.2–0.4 s apart, the module has fallen back to its factory **`single_rocker`** mode
+(rocker mode reports both the contact and the release edge; single mode ignores input 2). Happened silently between 11-26 22:39 and 11-27 15:11.
+**z2m's `device_mode` in the state is only its cache** (it showed `dual_push_button` throughout), so it won't tell you this. Fix: write
+`{"device_mode":"dual_push_button"}` to `…/Blinds Switch/set`, but the module is sleepy: writes and `get`s fail with `Delivery failed` unless it was
+just woken by a press. Use the retry loop [`tools/blinds-mode.sh`](tools/blinds-mode.sh) (`sudo nohup sh ~/blinds-mode.sh 3600 &` on the box) and press the switch. A
+successful write logs no error **and** republishes the device state; "no error" alone is not success (a pending write logs nothing).
 **Not related:** `Loft Bedroom/Switch` (Candeo dimmer) publishes about 0.2 msg/s (electrical-measurement reports). It's noisy but harmless.

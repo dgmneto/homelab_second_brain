@@ -4,6 +4,9 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-12-01 — Loft blinds switch: only "down" works (z2m)
+The Hue switch module fell back to single_rocker mode around 11-27; re-writing `device_mode: dual_push_button` (sleepy device, retry loop). Detail: services/z2mqtt/LOGBOOK.md.
+
 ## 2026-12-01 — Zigbee OTA babysitting (homelab-notebook z2m)
 Updated 4 ZBMINIL2 switches one at a time (4110→4354, about 74 min each). The Hue blinds switch is a sleepy device: its scheduled OTA ran by itself
 04:54–05:15. All done. Detail: services/z2mqtt/LOGBOOK.md.

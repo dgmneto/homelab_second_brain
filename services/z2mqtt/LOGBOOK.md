@@ -3,6 +3,13 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **z2mqtt** — what changed,
 why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-12-01 — Loft Bedroom/Blinds Switch: up (right) button dead → module reset to single_rocker
+User: blinds switch only works for down. Journal: last `right_press` 11-26 10:48; since 11-27 15:11 only `left_press`, and each press arrives as two
+short pairs (rocker-mode edge reporting). Diagnosis: the module lost its `dual_push_button` mode (factory `single_rocker`), not caused by the
+12-01 OTA. z2m's cached `device_mode` still read `dual_push_button`. `get device_mode` → `Delivery failed` (asleep). Started a set-retry loop on the box
+(`tools/blinds-mode.sh`). The first version's success check (no error within 12 s) gave a false OK at 23:54:01; it now also requires z2m's state republish.
+Pending: the write lands only after a press wakes the module; verify with a `right_press` in the journal.
+
 ## 2026-12-01 — OTA: 4 ZBMINIL2 to 4354, Hue blinds switch to 33576193
 Babysat the pending OTAs one at a time from homelab-notebook (`sudo sh zq.sh bridge/request/device/ota_update/update '{"id":"<name>"}'`).
 A batch of 5 started together at 2026-11-30 22:57 left 2 running and 3 failed (`Device didn't respond`, `ABORT`).
