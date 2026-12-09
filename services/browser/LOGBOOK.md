@@ -2,6 +2,10 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-12-09 — Phone access verified
+The first attempt failed with "Safari can't find the server": the iOS Tailscale app had DNS off. After the user turned it on, the gate log
+shows the iPhone's connection admitted and proxied to wayvnc (18:42:06). The identity gate is confirmed working for the owner's device.
+
 ## 2026-12-09 — Resilience test
 kill -9 Chrome, kill -9 sway, `systemctl restart user@1002` (the boot path): after each one all 5 user units came back active and CDP
 answered 200. The profile survived (FamilySearch cookies still there, `custom_chrome_frame:false`). `browser-tailscale-serve` is enabled and serve
