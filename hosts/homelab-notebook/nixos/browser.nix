@@ -13,8 +13,9 @@
 #   - agents drive it over CDP at http://127.0.0.1:9333 (loopback only; anyone
 #     with a shell on this box can drive it and use its logged-in sessions).
 #     Hermes attaches via browser.cdp_url (see the note at the bottom).
-#   - humans watch/drive it via noVNC: ssh -L 6081:127.0.0.1:6081 homelab-notebook
-#     then open http://localhost:6081/vnc.html (raw VNC: 127.0.0.1:5911).
+#   - humans watch/drive it via noVNC: from any of the owner's tailnet devices (phone)
+#     http://homelab-notebook.tailaec82a.ts.net:6080/vnc.html (Tailscale-identity gated),
+#     or ssh -L 6081:127.0.0.1:6081 homelab-notebook -> http://localhost:6081/vnc.html.
 # Ports are deliberately not the well-known 9222/5900/6080 (some anti-bot
 # scripts probe localhost for those).
 #
@@ -29,6 +30,12 @@ let
   cdpPort = 9333;
   vncPort = 5911;
   novncPort = 6081;
+  # Phone/tailnet access: tailscale serve http://homelab-notebook.<tailnet>.ts.net:6080
+  # -> a second websockify on 127.0.0.1:6082 that only admits these Tailscale logins
+  # (serve sets Tailscale-User-Login for user-owned devices; tagged nodes get none).
+  tailnetPort = 6080;
+  gatedNovncPort = 6082;
+  allowedTailnetUsers = [ "dgmneto@gmail.com" ];
   width = 1920;
   height = 1080;
 
@@ -52,6 +59,23 @@ let
     mkdir -p "$(dirname "$f")"
     [ -s "$f" ] || echo '{}' > "$f"
     ${pkgs.jq}/bin/jq -c '.browser.custom_chrome_frame = false' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  '';
+
+  # websockify auth plugin: allow only requests whose Tailscale-User-Login is listed.
+  # With --web-auth it also guards the static noVNC page.
+  tailscaleAuthPlugin = pkgs.writeTextDir "tailscale_auth.py" ''
+    from websockify.auth_plugins import AuthenticationError
+
+    class TailscaleUser:
+        def __init__(self, src=None):
+            self.allowed = {u.strip().lower() for u in (src or "").split(",") if u.strip()}
+
+        def authenticate(self, headers, target_host, target_port):
+            login = (headers.get("Tailscale-User-Login") or "").strip().lower()
+            if login not in self.allowed:
+                raise AuthenticationError(
+                    log_msg="denied Tailscale-User-Login=%r" % login,
+                    response_code=403, response_msg="Forbidden")
   '';
 
   # Restarting Chrome must not lose the profile; it lives in ${home}/chrome.
@@ -188,6 +212,38 @@ in
       Restart = "always";
       RestartSec = 5;
     };
+  };
+
+  systemd.user.services.browser-novnc-tailnet = {
+    description = "noVNC for the tailnet, Tailscale-identity gated (127.0.0.1:${toString gatedNovncPort})";
+    wantedBy = [ "browser-session.target" ];
+    partOf = [ "browser-session.target" ];
+    after = [ "browser-vnc.service" ];
+    unitConfig = onlyBrowser;
+    environment.PYTHONPATH = "${tailscaleAuthPlugin}";
+    serviceConfig = {
+      ExecStart = "${pkgs.python3Packages.websockify}/bin/websockify --web ${pkgs.novnc}/share/webapps/novnc --web-auth --auth-plugin tailscale_auth.TailscaleUser --auth-source ${lib.concatStringsSep "," allowedTailnetUsers} 127.0.0.1:${toString gatedNovncPort} 127.0.0.1:${toString vncPort}";
+      Restart = "always";
+      RestartSec = 5;
+    };
+  };
+
+  # Publish the gated noVNC on the tailnet (plain HTTP inside WireGuard; the tailnet
+  # has no HTTPS certs enabled). Serve config lives in tailscaled state; re-asserted here.
+  systemd.services.browser-tailscale-serve = {
+    description = "tailscale serve :${toString tailnetPort} -> gated noVNC";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "tailscaled.service" "network-online.target" ];
+    wants = [ "tailscaled.service" "network-online.target" ];
+    serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
+    script = ''
+      for i in $(seq 1 30); do
+        ${pkgs.tailscale}/bin/tailscale serve --bg --http=${toString tailnetPort} http://127.0.0.1:${toString gatedNovncPort} && exit 0
+        sleep 5
+      done
+      exit 1
+    '';
+    preStop = "${pkgs.tailscale}/bin/tailscale serve --http=${toString tailnetPort} off || true";
   };
 
   # Hermes is NOT pinned here on purpose: changing services.hermes-agent.settings

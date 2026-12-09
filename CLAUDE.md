@@ -84,7 +84,7 @@ Top gotchas (detail in the host READMEs):
   (`homelab-notebook`, `tag:server`, Tailscale SSH): cloud sessions reach it as `claude` (passwordless
   sudo) without the 1Password key.
 - **Need a real browser (sites that block bots)?** homelab-notebook runs a headed Google Chrome for agents, CDP
-  `127.0.0.1:9333`, noVNC `127.0.0.1:6081` (SSH tunnel); see [services/browser](services/browser/README.md).
+  `127.0.0.1:9333`, noVNC `127.0.0.1:6081` (SSH tunnel) or from the owner's phone at `http://homelab-notebook.tailaec82a.ts.net:6080/vnc.html` (Tailscale-identity gated); see [services/browser](services/browser/README.md).
 
 ## Accessing service web UIs (Claude-in-Chrome)
 

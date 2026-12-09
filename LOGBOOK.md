@@ -4,6 +4,10 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-12-09 — Agent browser: phone access over the tailnet
+`http://homelab-notebook.tailaec82a.ts.net:6080/vnc.html` via `tailscale serve`, gated to the owner's Tailscale login. Detail in
+`services/browser/LOGBOOK.md`.
+
 ## 2026-12-09 — Agent browser on homelab-notebook (new service `browser`)
 New `browser.nix`: headed Google Chrome 155 as user `browser` in a headless sway session on the Intel GPU. CDP is on
 `127.0.0.1:9333`, noVNC on `127.0.0.1:6081`, with a persistent profile, PipeWire and desktop fonts. Deployed with no Hermes/HA restarts.

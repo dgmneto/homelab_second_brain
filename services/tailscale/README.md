@@ -69,6 +69,12 @@ Gotchas hit on the way:
 - Subnet routes are **SNATed** (default), so VLAN 14/15 hosts see traffic from `192.168.11.13` and
   reply via the router — no static routes for `100.64.0.0/10` needed anywhere.
 
+## tailscale serve on homelab-notebook
+`:6080` (HTTP, tailnet only) → gated noVNC of the [agent browser](../browser/README.md) (since 2026-12-09, unit
+`browser-tailscale-serve`). Serve adds `Tailscale-User-Login` for user-owned devices only (tagged nodes get none); the backend
+checks it. HTTPS certs are **not** enabled on the tailnet (`tailscale status --json` → `CertDomains: null`), so `--https`
+won't work until they're turned on (admin console → DNS → HTTPS Certificates). `tailscale serve status` shows the config.
+
 ## Tailnet policy (admin console → Access controls)
 Required pieces (added 2026-10-28):
 - `tagOwners`: `tag:server` → `autogroup:admin`

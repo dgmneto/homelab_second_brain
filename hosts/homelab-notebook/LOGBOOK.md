@@ -3,6 +3,10 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-12-09 — Deploy: browser tailnet noVNC + tailscale serve
+`browser.nix` only. New user unit `browser-novnc-tailnet` and system unit `browser-tailscale-serve` (serve :6080). Switch
+success in 38 s, hermes untouched. Detail in `services/browser/LOGBOOK.md`.
+
 ## 2026-12-09 — Deploy: agent browser (browser.nix)
 New module + flake import (box backup `flake.nix.bak-pre-browser-20261209`). Only `browser.nix`/`flake.nix` were copied; the known
 `hermes.nix` drift was left as is. Adds user `browser` (uid 1002, linger, video/render/audio), `hardware.graphics`, PipeWire (+rtkit),

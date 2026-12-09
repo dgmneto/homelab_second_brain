@@ -2,6 +2,14 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-12-09 — Phone access via tailscale serve (identity-gated)
+The user asked how to use the browser from the phone. The tailnet has no HTTPS certs, so a VNC password
+(wayvnc RSA-AES needs WebCrypto = secure context) wasn't an option over http. Instead: a second websockify on `127.0.0.1:6082` with a small
+auth plugin admitting only `Tailscale-User-Login: dgmneto@gmail.com` (`--web-auth`, so the page is gated too). System
+unit `browser-tailscale-serve` runs `tailscale serve --bg --http=6080 http://127.0.0.1:6082`. Verified:
+local without header 403, with header 200 + WebSocket 101; from this tagged Claude session over the tailnet 403 (log:
+`denied Tailscale-User-Login=''`). Not verified from the iPhone itself (no access from here).
+
 ## 2026-12-09 — Created
 Why: Hermes' browser tools (agent-browser + headless Nix Chromium) were blocked by FamilySearch/Imperva ("Error 15").
 The user asked for a browser on the NixOS box that is indistinguishable from a normal computer's.

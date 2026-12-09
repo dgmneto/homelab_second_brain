@@ -37,10 +37,22 @@ its own `systemd --user` manager, started at boot by linger. User units (global 
 | `browser-sway.service` | headless sway, 1920×1080, wantedBy default.target; starts `browser-session.target` | Wayland `wayland-1` |
 | `browser-chrome.service` | `google-chrome-stable`, MemoryMax 3G, CPUWeight 50 | CDP `127.0.0.1:9333` |
 | `browser-vnc.service` | wayvnc (no auth, so loopback only) | `127.0.0.1:5911` |
-| `browser-novnc.service` | noVNC web client + websockify | `127.0.0.1:6081` |
+| `browser-novnc.service` | noVNC web client + websockify, no auth (SSH-tunnel use) | `127.0.0.1:6081` |
+| `browser-novnc-tailnet.service` | noVNC, Tailscale-identity gated (`tailscale_auth.TailscaleUser` plugin) | `127.0.0.1:6082` |
+| `browser-tailscale-serve.service` (system) | `tailscale serve --http=6080 → 127.0.0.1:6082` | tailnet `:6080` |
 | `pipewire` / `wireplumber` | audio (socket-activated) | — |
 
 ## Use it
+**From the phone (or any of your tailnet devices):** with the Tailscale app connected, open
+<http://homelab-notebook.tailaec82a.ts.net:6080/vnc.html?autoconnect=1&resize=scale> → you're in the browser's desktop.
+No password: `tailscale serve` (unit `browser-tailscale-serve`) forwards to a second websockify
+(`browser-novnc-tailnet`, `127.0.0.1:6082`) whose auth plugin admits only `Tailscale-User-Login: dgmneto@gmail.com`
+(list in `browser.nix` → `allowedTailnetUsers`). Tagged nodes (casaos, Claude sessions) get no identity header → 403,
+and so does anyone else's device. Plain HTTP because the tailnet has no HTTPS certs enabled (`CertDomains: null`); traffic
+is still WireGuard-encrypted. Got a 403 on your own device? Check
+`journalctl --user -u browser-novnc-tailnet` (as browser, see Runbook), which logs `denied Tailscale-User-Login='…'`.
+Tip: Safari's Share → Add to Home Screen makes it an app icon.
+
 **Watch / drive it yourself (log in to sites, solve a captcha):** from the Mac
 ```
 ssh -N -L 6081:127.0.0.1:6081 homelab-notebook
@@ -68,7 +80,7 @@ Only the default profile should use it. gmail-agent reads untrusted email and sh
 CDP = full control of the browser, **including every site you're logged into**. It's bound to loopback, but any user
 with a shell on homelab-notebook (dgmneto, claude, hermes) can use it. Don't log this browser into anything you
 wouldn't hand to those agents (bank, primary Google account…). VNC/noVNC have no password and are loopback-only for
-the same reason; reach them through SSH tunnels, never open them on the firewall.
+the same reason; reach them through SSH tunnels or the identity-gated tailnet URL. Never open them on the firewall.
 
 ## Runbook
 ```
