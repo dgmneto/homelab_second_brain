@@ -82,6 +82,17 @@ with a shell on homelab-notebook (dgmneto, claude, hermes) can use it. Don't log
 wouldn't hand to those agents (bank, primary Google account…). VNC/noVNC have no password and are loopback-only for
 the same reason; reach them through SSH tunnels or the identity-gated tailnet URL. Never open them on the firewall.
 
+## Resilience (verified 2026-12-09)
+- Every unit is `Restart=always`, `RestartSec=5`. The default start limit (5 starts per 10 s) can't trip at that pace, so a
+  crash loop keeps retrying forever.
+- `kill -9` Chrome → back in ~5 s, same profile (cookies and prefs kept). `kill -9` sway → `browser-session.target` (BindsTo
+  sway) stops Chrome/VNC/noVNC, sway restarts and re-starts the target → everything back.
+- Boot: `browser` has linger, so `user@1002` starts at boot and pulls `browser-sway` from `default.target`. Simulated with
+  `systemctl restart user@1002` → all units back, CDP 200. Tailnet serve: the config persists in tailscaled state, and the
+  enabled `browser-tailscale-serve` oneshot re-asserts it. Not yet seen across a real reboot.
+- **Gotcha:** `nixos-rebuild switch` does **not** restart these *user* units when `browser.nix` changes. After a deploy run
+  `systemctl --user daemon-reload` + restart the changed `browser-*` units as browser (Runbook), or `sudo systemctl restart user@1002`.
+
 ## Runbook
 ```
 # status (as root/claude)

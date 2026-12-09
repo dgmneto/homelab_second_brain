@@ -2,6 +2,11 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-12-09 — Resilience test
+kill -9 Chrome, kill -9 sway, `systemctl restart user@1002` (the boot path): after each one all 5 user units came back active and CDP
+answered 200. The profile survived (FamilySearch cookies still there, `custom_chrome_frame:false`). `browser-tailscale-serve` is enabled and serve
+config is present. Hermes and HA untouched. A real reboot is not yet tested.
+
 ## 2026-12-09 — Phone access via tailscale serve (identity-gated)
 The user asked how to use the browser from the phone. The tailnet has no HTTPS certs, so a VNC password
 (wayvnc RSA-AES needs WebCrypto = secure context) wasn't an option over http. Instead: a second websockify on `127.0.0.1:6082` with a small
