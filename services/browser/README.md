@@ -52,6 +52,11 @@ and so does anyone else's device. Plain HTTP because the tailnet has no HTTPS ce
 is still WireGuard-encrypted. Got a 403 on your own device? Check
 `journalctl --user -u browser-novnc-tailnet` (as browser, see Runbook), which logs `denied Tailscale-User-Login='…'`.
 Tip: Safari's Share → Add to Home Screen makes it an app icon.
+**"Safari can't find the server"** = the phone isn't resolving MagicDNS names (2026-12-09, iPhone online on the tailnet,
+nothing reached the box). The **IP URL doesn't work** as a workaround: serve only answers its own hostnames
+(`http://100.67.47.127:6080` → connection closed). Check on the phone: Tailscale app → Settings → *Use Tailscale DNS settings*
+on; iCloud Private Relay / Wi-Fi *Limit IP Address Tracking* off; no other DNS profile (Settings → General → VPN & Device
+Management → DNS). Tailnet side was verified fine: `tailscale dns status` → MagicDNS on, split route `ts.net.`.
 
 **Watch / drive it yourself (log in to sites, solve a captcha):** from the Mac
 ```
