@@ -83,6 +83,8 @@ Top gotchas (detail in the host READMEs):
   pushes to this repo, so `git pull --rebase` before editing. On the tailnet too
   (`homelab-notebook`, `tag:server`, Tailscale SSH): cloud sessions reach it as `claude` (passwordless
   sudo) without the 1Password key.
+- **Need a real browser (sites that block bots)?** homelab-notebook runs a headed Google Chrome for agents, CDP
+  `127.0.0.1:9333`, noVNC `127.0.0.1:6081` (SSH tunnel); see [services/browser](services/browser/README.md).
 
 ## Accessing service web UIs (Claude-in-Chrome)
 

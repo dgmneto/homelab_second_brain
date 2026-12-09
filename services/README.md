@@ -17,6 +17,7 @@ This is the knowledge layer.
 | [arr-maintenance](arr-maintenance/README.md) | casaos | host cron jobs |
 | [autoheal](autoheal/README.md) | casaos | docker |
 | [bazarr](bazarr/README.md) | casaos | docker |
+| [browser](browser/README.md) | **homelab-notebook** | NixOS module: headed Google Chrome for agents (CDP 127.0.0.1:9333, noVNC 127.0.0.1:6081) |
 | [ddns](ddns/README.md) | casaos | docker |
 | [gluetunProtonVPN](gluetunProtonVPN/README.md) | casaos | docker |
 | [hermes](hermes/README.md) | **homelab-notebook** | NixOS module (casaos containers stopped, rollback only) |

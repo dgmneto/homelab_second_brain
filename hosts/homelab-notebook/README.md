@@ -1,11 +1,11 @@
 # homelab-notebook — NixOS host (added 2026-10-08)
 
-Second host. Runs natively (no Docker): [hermes](../../services/hermes/README.md), [pihole](../../services/pihole/README.md) (tailnet DNS, 53 + 80) and, since 2026-10-30/31, the **whole home-automation stack**: [Home Assistant](../../services/homeassistant/README.md) (8123), [zigbee2mqtt](../../services/z2mqtt/README.md) (8080), [mosquitto](../../services/mosquitto/README.md) (1883), [matter-server](../../services/matter/README.md) (5580); see [MIGRATION.md](../../services/homeassistant/MIGRATION.md). **Thread border router** (`otbr-agent` + `otbr-rcp-bridge`, [openthread.nix](nixos/openthread.nix), since 2026-11-30; radio = SLZB-MR5U radio 2 over TCP, see [thread](../../services/thread/README.md)). Nightly `homelab-backup.timer` pushes their state to casaos over the LAN.
+Second host. Runs natively (no Docker): [hermes](../../services/hermes/README.md), [pihole](../../services/pihole/README.md) (tailnet DNS, 53 + 80) and, since 2026-10-30/31, the **whole home-automation stack**: [Home Assistant](../../services/homeassistant/README.md) (8123), [zigbee2mqtt](../../services/z2mqtt/README.md) (8080), [mosquitto](../../services/mosquitto/README.md) (1883), [matter-server](../../services/matter/README.md) (5580); see [MIGRATION.md](../../services/homeassistant/MIGRATION.md). **Thread border router** (`otbr-agent` + `otbr-rcp-bridge`, [openthread.nix](nixos/openthread.nix), since 2026-11-30; radio = SLZB-MR5U radio 2 over TCP, see [thread](../../services/thread/README.md)). **Agent browser** ([browser.nix](nixos/browser.nix), since 2026-12-09): a headed Google Chrome as user `browser` (linger, systemd --user, headless sway on the Intel GPU), CDP `127.0.0.1:9333`, noVNC `127.0.0.1:6081`; see [browser](../../services/browser/README.md). Nightly `homelab-backup.timer` pushes their state to casaos over the LAN.
 [casaos](../casaos/README.md) as user `hermes` (docker group, no sudo) and **pushes to this repo**,
 so `git pull --rebase` before editing.
 
 Layout:
-- [nixos/](nixos/) — the system flake (`configuration.nix`, `hardware-configuration.nix`, `hermes.nix`, `pihole.nix`, `home-automation.nix` — HA stack staged, all toggles off; see
+- [nixos/](nixos/) — the system flake (`configuration.nix`, `hardware-configuration.nix`, `hermes.nix`, `pihole.nix`, `browser.nix`, `openthread.nix`, `home-automation.nix` — HA stack staged, all toggles off; see
   [MIGRATION.md](../../services/homeassistant/MIGRATION.md)). Inputs include `nixpkgs-unstable` (HA only) and a
   build-only output `homelab-notebook-ha-preview` — never `switch` to it.
   **This is the deploy source** (imported from the old `notebook_home_lab` repo, history kept; that repo

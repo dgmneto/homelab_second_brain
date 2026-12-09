@@ -1,0 +1,19 @@
+# Logbook — browser (agent desktop browser, homelab-notebook)
+
+Reverse-chronological. Newest entry on top.
+
+## 2026-12-09 — Created
+Why: Hermes' browser tools (agent-browser + headless Nix Chromium) were blocked by FamilySearch/Imperva ("Error 15").
+The user asked for a browser on the NixOS box that is indistinguishable from a normal computer's.
+Built `hosts/homelab-notebook/nixos/browser.nix`: Google Chrome stable, headed, as a Wayland client of headless sway
+(`WLR_BACKENDS=headless`, `WLR_RENDERER=gles2`) on the real GPU. It runs under user `browser`'s lingering systemd --user
+manager. wayvnc `127.0.0.1:5911` + websockify/noVNC `127.0.0.1:6081` let a human watch and drive it. CDP is on `127.0.0.1:9333`.
+Non-default ports, because anti-bot scripts probe 9222/5900. No spoofing flags.
+Issues fixed while deploying: sway `exec` failed (no `sh` on the user unit PATH); the novnc launcher needs `ps`; the window
+outer size was 1940×1100 on a 1920×1080 screen (Chrome's client-side frame shadow), fixed with
+`browser.custom_chrome_frame=false` re-set by ExecStartPre.
+Verified with `tools/fpcheck.py` on example.com + familysearch.org: webdriver false, brands Google Chrome 155, WebGL ANGLE Intel
+UHD 600, screen and window 1920×1080, 2 cores/8 GB, 5 plugins, en-GB/Europe/London, audio in/out devices. FamilySearch served
+its real homepage (cookie banner), not the Imperva block. VNC answers `RFB 003.008`; noVNC `/vnc.html` gives 200.
+Hermes is **not** wired in Nix, since changing `services.hermes-agent.settings` restarts the gateway and Hermes asked
+not to be restarted mid-session. It attaches with `/browser connect http://127.0.0.1:9333`.

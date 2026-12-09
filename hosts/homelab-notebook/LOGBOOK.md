@@ -3,6 +3,14 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-12-09 — Deploy: agent browser (browser.nix)
+New module + flake import (box backup `flake.nix.bak-pre-browser-20261209`). Only `browser.nix`/`flake.nix` were copied; the known
+`hermes.nix` drift was left as is. Adds user `browser` (uid 1002, linger, video/render/audio), `hardware.graphics`, PipeWire (+rtkit),
+fonts, `google-chrome` (unfree predicate). `dry-activate` first: only dbus-broker reload + udevd restart. Four systemd-run switches
+(each ~35 s, peak 1.1G, no swap) for fixes: sway `exec` needs `sh` on the unit PATH, the novnc launcher needs `ps` (now websockify
+directly), plus the Chrome prefs ExecStartPre. Hermes NRestarts=0, system `running`, no failed units. Chrome idles at ~360 MB.
+Not yet tested across a reboot (linger should start it; check `loginctl show-user browser` + the units after the next one).
+
 ## 2026-12-02 — Deploy: HA extraComponents += simplisafe
 Pre-check: box `~/nixos` vs repo, only the known `hermes.nix` drift differs, so only `home-automation.nix` was copied (backup
 `home-automation.nix.bak-pre-simplisafe-20261202`; box diff = the one added line). systemd-run switch: success in 1m16s, peak 2.1G, no swap.

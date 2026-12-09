@@ -4,6 +4,13 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-12-09 — Agent browser on homelab-notebook (new service `browser`)
+New `browser.nix`: headed Google Chrome 155 as user `browser` in a headless sway session on the Intel GPU. CDP is on
+`127.0.0.1:9333`, noVNC on `127.0.0.1:6081`, with a persistent profile, PipeWire and desktop fonts. Deployed with no Hermes/HA restarts.
+Verified with `services/browser/tools/fpcheck.py`: webdriver false, real Intel WebGL, window = screen. FamilySearch (Imperva-blocked
+for Hermes' headless Chromium) loads normally. Hermes is not pinned to it (that would restart the gateway): use
+`/browser connect`. Detail in `services/browser/LOGBOOK.md` and `hosts/homelab-notebook/LOGBOOK.md`.
+
 ## 2026-12-02 — Pi-hole: Flow Free ads investigation (no change)
 All of Flow Free's ad-SDK lookups were blocked by Pi-hole at launch; visible ads are cached creatives (or seen off
 Wi-Fi — Tailscale global nameserver still unset). Detail in `services/pihole/LOGBOOK.md`.

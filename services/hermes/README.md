@@ -66,6 +66,14 @@ is blocked in managed mode — change `hermes.nix` instead.
 - No Docker anywhere on the notebook → the old read-only docker-socket-proxy access is gone (accepted).
 - Native mode: agent can't `pip`/`apt` install. Extra tools go in `extraPackages` (himalaya, chromium,
   curl, jq, python3); Python extras via `extraDependencyGroups`.
+- **Browser tools** (`browser_*`) run agent-browser v0.26.0 from the npx cache
+  (`/var/lib/hermes/.npm/_npx/ad6c181e5b604bdb/node_modules/agent-browser/`). Its glibc binary doesn't run on NixOS, so
+  Hermes replaced `bin/agent-browser-linux-x64` with the static `agent-browser-linux-musl-x64` (2026-12-09, verified same
+  size; no `.glibc.bak` was present). **An npx reinstall silently undoes this.** `/var/lib/hermes/.agent-browser/config.json`
+  points it at `/etc/profiles/per-user/hermes/bin/chromium`. That headless Chromium gets bot-blocked (FamilySearch → Imperva
+  Error 15). For real-browser sites use the [browser](../browser/README.md) service: `/browser connect http://127.0.0.1:9333`.
+  Not pinned in Nix on purpose, because changing `services.hermes-agent.settings` restarts the gateway.
+  (Hermes described itself as "NixOS (container)": it isn't containerised, it's a native systemd service.)
 - Building Hermes on this box is slow (npm/uv2nix, ~1h first time, heavy swap). If the nix-daemon
   balloons, kill the build and `sudo systemctl restart nix-daemon` — finished steps are kept.
 

@@ -28,6 +28,7 @@
           ./pihole.nix
           ./home-automation.nix
           ./openthread.nix
+          ./browser.nix
         ] ++ extraModules;
       };
     in

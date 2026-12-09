@@ -3,6 +3,11 @@
 Reverse-chronological. Newest entry on top. One entry per task that touches **hermes** — what
 changed, why, server commands run, verified outcome. See `../../LOGBOOK.md` for the project-wide log.
 
+## 2026-12-09 — Browser tools: agent-browser musl fix recorded; real browser available
+Investigation/notes only, no change to Hermes by me. Hermes had swapped agent-browser's glibc binary for the musl build and
+pointed `~/.agent-browser/config.json` at Nix chromium (verified on disk). FamilySearch still blocked its headless Chromium.
+The new [browser](../browser/README.md) service (CDP `127.0.0.1:9333`) passes. Attach with `/browser connect`. Not pinned in Nix, to avoid a gateway restart.
+
 ## 2026-11-04 — orion-house skill: playback-debugging lessons
 Added to `skills/media/orion-house/SKILL.md`: check the log decision first; `/status/sessions` may be 0 during Apple TV
 direct play; no software ffmpeg decode tests on casaos (its tests at 20:55–20:58 pinned the CPU during the user's stream).
