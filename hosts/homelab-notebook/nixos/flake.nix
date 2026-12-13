@@ -19,7 +19,12 @@
       system = "x86_64-linux";
       mkHost = extraModules: nixpkgs.lib.nixosSystem {
         inherit system;
-        specialArgs.pkgsUnstable = nixpkgs-unstable.legacyPackages.${system};
+        # Imported (not legacyPackages) so the unfree claude-code can be allowed; the
+        # predicate changes no derivation, so HA's packages are unaffected.
+        specialArgs.pkgsUnstable = import nixpkgs-unstable {
+          inherit system;
+          config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "claude-code" ];
+        };
         modules = [
           hermes-agent.nixosModules.default
           ./hardware-configuration.nix
@@ -29,6 +34,7 @@
           ./home-automation.nix
           ./openthread.nix
           ./browser.nix
+          ./t3code.nix
         ] ++ extraModules;
       };
     in
