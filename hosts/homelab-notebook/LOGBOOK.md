@@ -3,6 +3,13 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-12-13 — Deploy: T3 Code server (t3code.nix)
+New module + flake import (box backup `flake.nix.bak-pre-t3code-20261213`). `flake.nix` now `import`s nixpkgs-unstable with
+`allowUnfreePredicate` for `claude-code` instead of using `legacyPackages`. HA derivations are unchanged: diff-closures showed only t3code/node26/claude-code
+additions. Only `flake.nix` and `t3code.nix` were copied; the known `hermes.nix` drift was left as is. Adds user `t3code` (no sudo), `t3code.service`,
+and tailscale0-only TCP 3773. The closure grows by about 1.8 GiB (a first build with nixpkgs' full `t3code`, never switched to, pulled Electron +
+Codex: 3.7 GiB). Switch succeeded in 43 s, system `running`. Detail in `services/t3code/LOGBOOK.md`.
+
 ## 2026-12-09 — Deploy: browser tailnet noVNC + tailscale serve
 `browser.nix` only. New user unit `browser-novnc-tailnet` and system unit `browser-tailscale-serve` (serve :6080). Switch
 success in 38 s, hermes untouched. Detail in `services/browser/LOGBOOK.md`.

@@ -1,0 +1,68 @@
+# t3code — T3 Code server (homelab-notebook)
+
+[T3 Code](https://t3.codes) server driving **Claude Code on the owner's Claude subscription** (Pro). Added 2026-12-13.
+**Server only**: there is no desktop app or browser UI on the box. Clients are the T3 phone app, the T3 desktop app on another
+machine, or `app.t3.codes`, connected over the tailnet.
+
+Config: [`hosts/homelab-notebook/nixos/t3code.nix`](../../hosts/homelab-notebook/nixos/t3code.nix), deployed like every notebook
+module (see the [host README](../../hosts/homelab-notebook/README.md#access)).
+
+## Layout
+| What | Where |
+|---|---|
+| Unit | `t3code.service` (system), runs `t3 serve --host 0.0.0.0 --port 3773 --no-browser /var/lib/t3code/projects` |
+| User | `t3code` (normal user, **no sudo, not wheel**, no password/keys; `sudo -u t3code -i`). Agents can only write its home. |
+| T3 state | `/var/lib/t3code/.t3/userdata` (`statev2.sqlite`, `secrets/`, `logs/`); no `settings.json` until something is changed from defaults |
+| Claude login | `/var/lib/t3code/.claude/.credentials.json` (OAuth, `claude auth login --claudeai`) |
+| Projects | `/var/lib/t3code/projects` (the default cwd; clone repos here) |
+| Port | `3773`: the firewall opens it **on `tailscale0` only**. Verified 2026-12-13: tailnet → 200, LAN (from casaos) → timeout. |
+| Limits | `MemoryMax=4G`, `CPUWeight=50`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full` |
+
+Packages come from the flake's `nixpkgs-unstable` input (26.05's `t3code` is 0.0.24, too old). Running versions (2026-12-13): **t3 0.1.5**,
+**claude-code 2.1.312**, node 26.13.
+
+### Why a custom `t3server` package
+nixpkgs' `t3code` = the Electron desktop app + the server, wrapped with Codex/gh/git on PATH: **3.7 GiB closure**. `t3code.nix` builds
+`t3code-server` from the already-built `t3code.unwrapped` by copying only `libexec/t3code/{node_modules,apps/server}` and wrapping
+`node …/apps/server/dist/bin.mjs` (which is all upstream's `bin/t3` is). `disallowedReferences` makes the build fail if Electron or the
+unwrapped package sneaks back in. Result: 1.8 GiB, no Electron/GTK/Codex, no `.desktop` file. Nothing is compiled. The server still
+contains the small web client it serves for pairing links.
+
+## Use it
+**Pair a client** (a token is valid for 5 min by default, single use; treat it like a password):
+```
+ssh homelab-notebook 'sudo -u t3code -i t3 pair --ttl 15m'
+```
+It prints a URL with the **LAN IP** (`http://192.168.11.21:3773/pair#token=…`), but **the LAN is firewalled**. Swap the host for
+`homelab-notebook.tailaec82a.ts.net:3773` (or `100.67.47.127:3773`) and open it on a tailnet device, or in the T3 phone app add it under
+**Settings → Environments → Add**. It's plain HTTP (the tailnet has no HTTPS certs). That's fine for the phone and desktop apps, but
+`app.t3.codes` requires HTTPS, so it won't work until Tailscale HTTPS is enabled (then `t3 serve --tailscale-serve`).
+The service also prints a startup pairing token to the journal on every start; it expires and is only readable with sudo.
+Paired sessions last until they go unused for 30 days. Manage them with `sudo -u t3code -i t3 auth session --help`.
+
+**From the CLI on the box** (talks to the running server):
+```
+sudo -u t3code -i
+t3 project add --title myrepo ~/projects/myrepo
+t3 thread start --provider claudeAgent --model claude-sonnet-… --wait . "do X"   # cwd inside the project
+t3 thread list . ; t3 thread show <id>
+t3 project remove --force <id>     # plain remove fails with invalid_request if the project still has threads
+```
+**The Claude provider instance id is `claudeAgent`**, not `claude`: `--provider claude` returns `Provider instance "claude" is disabled for
+project …`, which looks like a settings problem but isn't. `claudeAgent` and `codex` are enabled by default (Codex isn't installed). Model
+slugs are in `~/.t3/userdata/model-manifest.json` (`claude-haiku-5-5`, `claude-opus-4-7`, …).
+
+## Runbook
+- **Status/logs:** `systemctl status t3code`, `journalctl -u t3code -f`.
+- **Claude login:** `sudo -u t3code -i claude auth status` (expect `loggedIn: true`, `subscriptionType`). **Re-login** (headless): run
+  `claude auth login --claudeai` inside tmux as t3code (`nix build --no-link --print-out-paths nixpkgs#tmux` prints the man output too; use
+  the `…-tmux-X/bin/tmux` path). It prints a `claude.com/cai/oauth/authorize…` URL. The owner opens it and pastes back the code it shows
+  (`<code>#<state>`). Send it with `tmux send-keys -l`, then `Enter`; it answers `Login successful.` Quick test:
+  `sudo -u t3code -i bash -c 'cd ~/projects && claude -p "say ok"'`.
+- **Update:** bump `nixpkgs-unstable` in `flake.lock` and deploy. **Never** `t3 update` or `t3 service install`: they download non-Nix
+  binaries or user units that don't run or that conflict on NixOS. Claude's self-updater is off (`DISABLE_AUTOUPDATER=1`).
+- **Agents' tools:** the unit's `path` (git, gh, node, python3, gcc/make, rg, fd, jq, curl, nix, …). Add to `t3code.nix` if an agent needs more.
+  There's no GitHub credential or git identity for `t3code` yet. Set up `gh auth login` / `git config --global user.*` as t3code if
+  agents should push.
+- **T3's built-in agent browser** downloads a generic headless Chromium, which won't run on NixOS. Not set up. The
+  [browser](../browser/README.md) service is the box's real browser.

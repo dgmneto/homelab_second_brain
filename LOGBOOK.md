@@ -4,6 +4,11 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-12-13 — T3 Code server on homelab-notebook (new service `t3code`)
+The owner asked for T3 Code on the NixOS server with their Claude Code subscription, server only and no UI. New `t3code.nix`: `t3 serve` as
+unprivileged user `t3code` on tailnet-only :3773, a server-only package (no Electron), and claude-code signed in on the owner's Claude Pro
+plan (OAuth code pasted back by the owner). Verified with a T3 thread on `claudeAgent` that replied. Detail in `services/t3code/`.
+
 ## 2026-12-09 — Agent browser: phone access over the tailnet
 `http://homelab-notebook.tailaec82a.ts.net:6080/vnc.html` via `tailscale serve`, gated to the owner's Tailscale login. Detail in
 `services/browser/LOGBOOK.md`.
