@@ -1,5 +1,5 @@
 # T3 Code (https://t3.codes): web/desktop/phone control plane for coding agents,
-# here driving Claude Code on the owner's Claude subscription. Added 2026-12-13.
+# here driving Claude Code and Codex on the owner's subscriptions. Added 2026-12-13.
 #
 #   - `t3 serve` runs as the unprivileged user `t3code` (home /var/lib/t3code, no sudo,
 #     not in wheel): agents it starts can only touch that home. State: ~/.t3.
@@ -27,6 +27,7 @@ let
   home = "/var/lib/t3code";
   port = 3773;
   claude-code = pkgsUnstable.claude-code;
+  codex = pkgsUnstable.codex; # OpenAI Codex CLI, on the owner's ChatGPT plan (added 2026-12-14)
 
   upstream = pkgsUnstable.t3code; # desktop + server; only used at build time
   t3server = pkgs.runCommand "t3code-server-${upstream.version}" {
@@ -54,8 +55,8 @@ in
     description = "T3 Code server (coding agents)";
   };
 
-  # `t3` and `claude` for interactive use (pairing, login) on the box.
-  environment.systemPackages = [ t3server claude-code ];
+  # `t3`, `claude` and `codex` for interactive use (pairing, login) on the box.
+  environment.systemPackages = [ t3server claude-code codex ];
 
   systemd.tmpfiles.rules = [ "d ${home}/projects 0755 ${user} users -" ];
 
@@ -66,7 +67,7 @@ in
     after = [ "network-online.target" "tailscaled.service" ];
     # What the agents get on PATH.
     path = with pkgs; [
-      claude-code
+      claude-code codex
       bashInteractive coreutils findutils gnugrep gnused gawk diffutils patch
       gnutar gzip unzip xz which file procps less
       git gh openssh curl wget jq ripgrep fd tree
