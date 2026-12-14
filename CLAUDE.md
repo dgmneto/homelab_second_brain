@@ -83,7 +83,7 @@ Top gotchas (detail in the host READMEs):
   pushes to this repo, so `git pull --rebase` before editing. On the tailnet too
   (`homelab-notebook`, `tag:server`, Tailscale SSH): cloud sessions reach it as `claude` (passwordless
   sudo) without the 1Password key.
-- **T3 Code server** on homelab-notebook (`t3code.service`, user `t3code`, tailnet `:3773`, Claude Code on the owner's subscription; provider id is `claudeAgent`). Pair clients with `sudo -u t3code -i t3 pair`; see [services/t3code](services/t3code/README.md).
+- **T3 Code server** on homelab-notebook (`t3code.service`, user `t3code`, tailnet `:3773`, Claude Code + Codex on the owner's subscriptions; provider ids `claudeAgent` / `codex`; Codex is upstream's static binary, not nixpkgs). Pair clients with `sudo -u t3code -i t3 pair`; see [services/t3code](services/t3code/README.md).
 - **Need a real browser (sites that block bots)?** homelab-notebook runs a headed Google Chrome for agents, CDP
   `127.0.0.1:9333`, noVNC `127.0.0.1:6081` (SSH tunnel) or from the owner's phone at `http://homelab-notebook.tailaec82a.ts.net:6080/vnc.html` (Tailscale-identity gated); see [services/browser](services/browser/README.md).
 

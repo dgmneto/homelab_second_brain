@@ -3,6 +3,11 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-12-14 — Deploy: Codex for the T3 Code server (t3code.nix only)
+Three switches, all successful, system `running`. The first added `pkgsUnstable.codex` 0.165.0; the second replaced it with upstream's
+static musl binary 0.177.4 + `bubblewrap` on the service path; the third used the full `codex-package` tarball (adds codex-code-mode-host).
+`t3code.service` was restarted. Only `t3code.nix` was copied to the box. Detail in `services/t3code/LOGBOOK.md`.
+
 ## 2026-12-13 — Deploy: T3 Code server (t3code.nix)
 New module + flake import (box backup `flake.nix.bak-pre-t3code-20261213`). `flake.nix` now `import`s nixpkgs-unstable with
 `allowUnfreePredicate` for `claude-code` instead of using `legacyPackages`. HA derivations are unchanged: diff-closures showed only t3code/node26/claude-code

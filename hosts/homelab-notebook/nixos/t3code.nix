@@ -27,7 +27,28 @@ let
   home = "/var/lib/t3code";
   port = 3773;
   claude-code = pkgsUnstable.claude-code;
-  codex = pkgsUnstable.codex; # OpenAI Codex CLI, on the owner's ChatGPT plan (added 2026-12-14)
+  # OpenAI Codex CLI, on the owner's ChatGPT plan (added 2026-12-14). Upstream's static musl
+  # release binary, not nixpkgs: nixpkgs builds it from Rust source and lags (unstable had 0.165
+  # when 0.177 was out; compiling it here takes hours). Bump: set version + the asset's sha256
+  # from https://github.com/openai/codex/releases/tag/rust-v<version>
+  # (codex-package-x86_64-unknown-linux-musl.tar.gz; hex -> SRI with `nix hash convert`).
+  # The full "package" tarball, not the bare codex binary: it carries the helpers codex looks for
+  # next to itself (codex-code-mode-host, codex-exec-server, bundled bwrap + rg).
+  codex = pkgs.stdenvNoCC.mkDerivation rec {
+    pname = "codex";
+    version = "0.177.4";
+    src = pkgs.fetchurl {
+      url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
+      hash = "sha256-VyPFHHFTLtSxT4QqE3ixZi7IkxZGE/Y5qmGmvbEySOk=";
+    };
+    sourceRoot = ".";
+    dontConfigure = true;
+    dontBuild = true;
+    dontStrip = true;
+    dontPatchELF = true; # static musl binaries
+    installPhase = "mkdir -p $out && cp -r bin codex-path codex-resources codex-package.json $out/";
+    meta.mainProgram = "codex";
+  };
 
   upstream = pkgsUnstable.t3code; # desktop + server; only used at build time
   t3server = pkgs.runCommand "t3code-server-${upstream.version}" {
@@ -67,7 +88,7 @@ in
     after = [ "network-online.target" "tailscaled.service" ];
     # What the agents get on PATH.
     path = with pkgs; [
-      claude-code codex
+      claude-code codex bubblewrap # codex sandboxes commands with bwrap
       bashInteractive coreutils findutils gnugrep gnused gawk diffutils patch
       gnutar gzip unzip xz which file procps less
       git gh openssh curl wget jq ripgrep fd tree

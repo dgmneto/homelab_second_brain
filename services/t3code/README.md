@@ -1,6 +1,6 @@
 # t3code — T3 Code server (homelab-notebook)
 
-[T3 Code](https://t3.codes) server driving **Claude Code on the owner's Claude subscription** (Pro). Added 2026-12-13.
+[T3 Code](https://t3.codes) server driving **Claude Code on the owner's Claude subscription** (Pro) and, since 2026-12-14, **Codex on the owner's ChatGPT plan**. Added 2026-12-13.
 **Server only**: there is no desktop app or browser UI on the box. Clients are the T3 phone app, the T3 desktop app on another
 machine, or `app.t3.codes`, connected over the tailnet.
 
@@ -14,12 +14,22 @@ module (see the [host README](../../hosts/homelab-notebook/README.md#access)).
 | User | `t3code` (normal user, **no sudo, not wheel**, no password/keys; `sudo -u t3code -i`). Agents can only write its home. |
 | T3 state | `/var/lib/t3code/.t3/userdata` (`statev2.sqlite`, `secrets/`, `logs/`); no `settings.json` until something is changed from defaults |
 | Claude login | `/var/lib/t3code/.claude/.credentials.json` (OAuth, `claude auth login --claudeai`) |
+| Codex login | `/var/lib/t3code/.codex/auth.json` (ChatGPT, `codex login --device-auth`) |
 | Projects | `/var/lib/t3code/projects` (the default cwd; clone repos here) |
 | Port | `3773`: the firewall opens it **on `tailscale0` only**. Verified 2026-12-13: tailnet → 200, LAN (from casaos) → timeout. |
 | Limits | `MemoryMax=4G`, `CPUWeight=50`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full` |
 
-Packages come from the flake's `nixpkgs-unstable` input (26.05's `t3code` is 0.0.24, too old). Running versions (2026-12-13): **t3 0.1.5**,
-**claude-code 2.1.312**, node 26.13.
+Packages come from the flake's `nixpkgs-unstable` input (26.05's `t3code` is 0.0.24, too old). Running versions: **t3 0.1.5**,
+**claude-code 2.1.312**, node 26.13 (2026-12-13); **codex 0.177.4** (2026-12-14).
+
+**Codex is not from nixpkgs.** nixpkgs compiles it from Rust source and lags behind: pinned unstable had 0.165, current unstable 0.175,
+while upstream was at 0.177.4. Compiling it on this Celeron takes hours. `t3code.nix` packages OpenAI's static musl release
+**`codex-package-x86_64-unknown-linux-musl.tar.gz`**, pinned by sha256. Use the *package* tarball, not the bare `codex-…-musl.tar.gz`:
+the bare binary warns `Code Mode is unavailable … codex-code-mode-host … not found`. The package ships that helper plus
+`codex-exec-server` and its own `bwrap`/`rg`. **Update Codex:** look up the asset's digest on the release page (the GitHub API
+is blocked from cloud sessions; query it from the box with
+`nix shell nixpkgs#curl nixpkgs#jq -c bash -c 'curl -sSfL https://api.github.com/repos/openai/codex/releases/tags/rust-v<ver> | jq …'`).
+Then set `version` and the hash (hex → SRI) and deploy. Both logins survive the update.
 
 ### Why a custom `t3server` package
 nixpkgs' `t3code` = the Electron desktop app + the server, wrapped with Codex/gh/git on PATH: **3.7 GiB closure**. `t3code.nix` builds
@@ -49,8 +59,12 @@ t3 thread list . ; t3 thread show <id>
 t3 project remove --force <id>     # plain remove fails with invalid_request if the project still has threads
 ```
 **The Claude provider instance id is `claudeAgent`**, not `claude`: `--provider claude` returns `Provider instance "claude" is disabled for
-project …`, which looks like a settings problem but isn't. `claudeAgent` and `codex` are enabled by default (Codex isn't installed). Model
+project …`, which looks like a settings problem but isn't. `claudeAgent` and `codex` are enabled by default. Both are installed and logged in. Model
 slugs are in `~/.t3/userdata/model-manifest.json` (`claude-haiku-5-5`, `claude-opus-4-7`, …).
+**Codex on a ChatGPT plan rejects API-only models**: `gpt-5.4-mini` → `The 'gpt-5.4-mini' model is not supported when using Codex
+with a ChatGPT account`. Inside T3, that thread then just sits in `running` with no reply. Use the model `codex exec` picks by default
+(`gpt-6.3-astra` on 2026-12-14; check the `model:` line of `codex exec "say ok"`). Thread ids print as `mcp:<uuid>`, and
+`t3 thread show` needs the `mcp:` prefix.
 
 ## Runbook
 - **Status/logs:** `systemctl status t3code`, `journalctl -u t3code -f`.
@@ -59,7 +73,11 @@ slugs are in `~/.t3/userdata/model-manifest.json` (`claude-haiku-5-5`, `claude-o
   the `…-tmux-X/bin/tmux` path). It prints a `claude.com/cai/oauth/authorize…` URL. The owner opens it and pastes back the code it shows
   (`<code>#<state>`). Send it with `tmux send-keys -l`, then `Enter`; it answers `Login successful.` Quick test:
   `sudo -u t3code -i bash -c 'cd ~/projects && claude -p "say ok"'`.
-- **Update:** bump `nixpkgs-unstable` in `flake.lock` and deploy. **Never** `t3 update` or `t3 service install`: they download non-Nix
+- **Codex login:** `sudo -u t3code -i codex login status` (expect `Logged in using ChatGPT`). **Re-login:** start `codex login --device-auth`
+  in tmux as t3code. It prints `https://auth.openai.com/codex/device` and a one-time code (valid 15 min). The owner enters the code there;
+  nothing needs pasting back. Test: `codex exec --skip-git-repo-check "say ok"`. In a login shell it warns that bubblewrap isn't on PATH;
+  that's harmless. The service has `bubblewrap` on its PATH, and codex falls back to its bundled bwrap anyway.
+- **Update:** t3/claude-code: bump `nixpkgs-unstable` in `flake.lock` and deploy. Codex: bump `version` + hash in `t3code.nix` (see above). **Never** `t3 update` or `t3 service install`: they download non-Nix
   binaries or user units that don't run or that conflict on NixOS. Claude's self-updater is off (`DISABLE_AUTOUPDATER=1`).
 - **Agents' tools:** the unit's `path` (git, gh, node, python3, gcc/make, rg, fd, jq, curl, nix, …). Add to `t3code.nix` if an agent needs more.
   There's no GitHub credential or git identity for `t3code` yet. Set up `gh auth login` / `git config --global user.*` as t3code if
