@@ -11,13 +11,15 @@ module (see the [host README](../../hosts/homelab-notebook/README.md#access)).
 | What | Where |
 |---|---|
 | Unit | `t3code.service` (system), runs `t3 serve --host 0.0.0.0 --port 3773 --no-browser /var/lib/t3code/projects` |
-| User | `t3code` (normal user, **no sudo, not wheel**, no password/keys; `sudo -u t3code -i`). Agents can only write its home. |
+| User | `t3code` (normal user, **wheel → passwordless sudo since 2026-12-15**, no password/keys; `sudo -u t3code -i`). **Agents have full control of the box.** |
 | T3 state | `/var/lib/t3code/.t3/userdata` (`statev2.sqlite`, `secrets/`, `logs/`); no `settings.json` until something is changed from defaults |
 | Claude login | `/var/lib/t3code/.claude/.credentials.json` (OAuth, `claude auth login --claudeai`) |
 | Codex login | `/var/lib/t3code/.codex/auth.json` (ChatGPT, `codex login --device-auth`) |
 | Projects | `/var/lib/t3code/projects` (the default cwd; clone repos here) |
 | Port | `3773`: the firewall opens it **on `tailscale0` only**. Verified 2026-12-13: tailnet → 200, LAN (from casaos) → timeout. |
-| Limits | `MemoryMax=4G`, `CPUWeight=50`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full` |
+| Limits | `MemoryMax=4G`, `CPUWeight=50` only. No sandboxing (removed 2026-12-15; see below). `restartIfChanged = false`. |
+| Agent instructions | `/etc/t3code/AGENTS.md` (Nix-managed, in `t3code.nix`): imported into `~/.claude/CLAUDE.md` by an `ExecStartPre` that appends `@/etc/t3code/AGENTS.md` once; linked as `~/.codex/AGENTS.md` (tmpfiles `L`) |
+| Owner's HA access | Added by the owner via T3 on 2026-12-15 (not Nix-managed): `~/.config/hass/token`, exported with `HASS_SERVER` from `~/.profile`, and a note in `~/.claude/CLAUDE.md`. Don't overwrite that file. |
 
 Packages come from the flake's `nixpkgs-unstable` input (26.05's `t3code` is 0.0.24, too old). Running versions: **t3 0.1.5**,
 **claude-code 2.1.312**, node 26.13 (2026-12-13); **codex 0.177.4** (2026-12-14).
@@ -37,6 +39,25 @@ nixpkgs' `t3code` = the Electron desktop app + the server, wrapped with Codex/gh
 `node …/apps/server/dist/bin.mjs` (which is all upstream's `bin/t3` is). `disallowedReferences` makes the build fail if Electron or the
 unwrapped package sneaks back in. Result: 1.8 GiB, no Electron/GTK/Codex, no `.desktop` file. Nothing is compiled. The server still
 contains the small web client it serves for pairing links.
+
+## Full control (since 2026-12-15)
+The owner wants T3's agents able to make **any** change to the system. T3's default permission mode is already **Full access** (Settings →
+Threads → New threads → Permissions; per-thread override in the composer). The OS-level pieces in `t3code.nix`:
+- `t3code` is in `wheel`. `security.sudo.wheelNeedsPassword = false` (in `configuration.nix`), so it has passwordless sudo.
+- **No `NoNewPrivileges`, `ProtectSystem` or `PrivateTmp`**. `NoNewPrivileges` alone makes sudo fail ("no new privileges" flag), and
+  `ProtectSystem=full` mounts `/etc`, `/usr` and `/boot` read-only for everything the service starts, even as root.
+- The service `path` starts with `/run/wrappers` (setuid sudo) and `/run/current-system/sw` (the whole system profile).
+- **`restartIfChanged = false`**. An agent that runs `nixos-rebuild switch` from inside T3 would otherwise get T3 restarted, and itself
+  killed, mid-activation. Verified on deploy: the switch left t3code untouched. **So after changing `t3code.nix`, restart T3 yourself**:
+  `sudo systemctl restart t3code` from an SSH session. First check no agent turn is running (`pgrep -u t3code -a`; an idle claude
+  process uses about 0% CPU and has no children). From inside T3, use `sudo systemd-run --on-active=30 systemctl restart t3code`.
+- Agents are told how to deploy safely (back up, build, switch via `systemd-run`, report changed files) by `/etc/t3code/AGENTS.md`.
+  Agents can't push to GitHub (no credentials yet), so **a change an agent makes to `~dgmneto/nixos` is drift until someone copies it into
+  this repo**. Diff box vs repo before every deploy (host README), and back-port anything new.
+Verified 2026-12-15 through T3 threads on both `claudeAgent` and `codex`: `sudo -n id -u` → `0`; writing `/etc` as root works;
+`sudo -u dgmneto` reads `~dgmneto/nixos/flake.nix`; both agents quote the systemd-run switch command from the instructions.
+Security consequence: anyone who can pair a T3 client (tailnet plus a pairing token) is root on the box running Home Assistant. Treat
+pairing tokens accordingly.
 
 ## Use it
 **Pair a client** (a token is valid for 5 min by default, single use; treat it like a password):

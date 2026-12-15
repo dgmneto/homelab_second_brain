@@ -2,6 +2,17 @@
 
 Reverse-chronological. Newest entry on top.
 
+## 2026-12-15 — Full control of the box for T3's agents
+The owner asked that T3 be able to make every change to the system. In `t3code.nix`: `t3code` was added to wheel (passwordless sudo);
+`NoNewPrivileges`, `PrivateTmp` and `ProtectSystem=full` were removed; `/run/wrappers` and `/run/current-system/sw` were put first on the
+service PATH; `restartIfChanged = false` was set; Nix-managed agent instructions were added at `/etc/t3code/AGENTS.md` (imported into
+`~/.claude/CLAUDE.md` by an ExecStartPre append, which keeps the owner's HA notes there; linked as `~/.codex/AGENTS.md`). T3's own default
+permission mode was already Full access. Deploy: box backup `t3code.nix.bak-pre-fullaccess-20261215`; the switch succeeded and did not
+restart t3code (restartIfChanged works as intended). Before restarting t3code by hand I checked that the owner's open Claude session was
+idle (~0% CPU, no children). After the restart the service showed `NoNewPrivs: 0` and groups `1 100`. Verified through T3 threads on both
+providers: `sudo -n id -u` → 0, a root write to /etc works, the flake is readable as dgmneto, and both agents quote the systemd-run switch
+command. Test projects were removed.
+
 ## 2026-12-14 — Codex added (owner's ChatGPT plan), then updated to 0.177.4
 Added `codex` to `t3code.nix`, first as `pkgsUnstable.codex` 0.165.0. Login: `codex login --device-auth` in tmux as t3code. The owner
 entered the device code at auth.openai.com/codex/device, and `codex login status` then said `Logged in using ChatGPT`. Then the owner asked

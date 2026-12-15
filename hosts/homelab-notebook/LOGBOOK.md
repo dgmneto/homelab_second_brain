@@ -3,6 +3,11 @@
 Reverse-chronological. Newest entry on top. Host-level changes (NixOS deploys, hardware, users).
 Service detail goes in `../../services/<svc>/LOGBOOK.md`; project-wide log in `../../LOGBOOK.md`.
 
+## 2026-12-15 — Deploy: T3 Code agents get root (t3code.nix only)
+User `t3code` is now in wheel (passwordless sudo) and the t3code unit is no longer sandboxed; new `/etc/t3code/AGENTS.md`. Box backup
+`t3code.nix.bak-pre-fullaccess-20261215`; switch OK, system `running`, t3code restarted by hand. **From now on, T3's agents may edit and
+deploy `~dgmneto/nixos` directly**: diff box vs repo before every deploy. Detail in `services/t3code/LOGBOOK.md`.
+
 ## 2026-12-14 — Deploy: Codex for the T3 Code server (t3code.nix only)
 Three switches, all successful, system `running`. The first added `pkgsUnstable.codex` 0.165.0; the second replaced it with upstream's
 static musl binary 0.177.4 + `bubblewrap` on the service path; the third used the full `codex-package` tarball (adds codex-code-mode-host).

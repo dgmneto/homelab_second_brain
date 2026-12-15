@@ -1,8 +1,14 @@
 # T3 Code (https://t3.codes): web/desktop/phone control plane for coding agents,
 # here driving Claude Code and Codex on the owner's subscriptions. Added 2026-12-13.
 #
-#   - `t3 serve` runs as the unprivileged user `t3code` (home /var/lib/t3code, no sudo,
-#     not in wheel): agents it starts can only touch that home. State: ~/.t3.
+#   - `t3 serve` runs as user `t3code` (home /var/lib/t3code). Since 2026-12-15 it has FULL
+#     CONTROL of the box (owner's request): wheel = passwordless sudo, and the unit has no
+#     sandboxing (NoNewPrivileges/ProtectSystem/PrivateTmp would block sudo and writes to /etc,
+#     /boot). T3's default permission mode is already "Full access". State: ~/.t3.
+#   - restartIfChanged = false: an agent's own `nixos-rebuild switch` must not restart T3 (it
+#     would kill the agent mid-activation). Restart T3 by hand after changing this module.
+#   - Agents get host instructions from /etc/t3code/AGENTS.md (below): imported into the
+#     owner-editable ~/.claude/CLAUDE.md, and linked as ~/.codex/AGENTS.md.
 #   - Claude Code is signed in once as that user (`claude auth login`, OAuth on the
 #     subscription); credentials live in /var/lib/t3code/.claude/.credentials.json.
 #   - Listens on 0.0.0.0:3773, but the firewall opens 3773 on tailscale0 only, so it is
@@ -66,6 +72,32 @@ let
       --add-flags $dst/apps/server/dist/bin.mjs \
       --set-default T3CODE_RESOURCE_MONITOR_PATH ${upstream.resourceMonitor}/bin/t3-resource-monitor
   '';
+
+  agentInstructions = pkgs.writeText "t3code-AGENTS.md" ''
+    # You are an agent on homelab-notebook, running under T3 Code
+
+    - Host: `homelab-notebook`, NixOS 26.05, 2-core Celeron N4020, 11.7 GB RAM, 1 TB HDD (slow).
+      LAN 192.168.11.21 (USB NIC `lan0`), tailnet `homelab-notebook` / 100.67.47.127.
+      It also runs Home Assistant (8123), zigbee2mqtt (8080), mosquitto (1883), matter-server (5580),
+      the Thread border router (otbr-agent), Pi-hole (DNS for the tailnet and LAN), Hermes, and an agent
+      browser. Keep them running.
+    - You run as user `t3code` with **passwordless sudo**: you can change anything on this machine.
+    - **System config** is a NixOS flake at `/home/dgmneto/nixos` (dir owned by `dgmneto`, mode 0700):
+      read and edit it with `sudo -u dgmneto`. Its canonical copy is the GitHub repo
+      `dgmneto/homelab_second_brain`, under `hosts/homelab-notebook/nixos/`; that repo also has a README
+      and LOGBOOK for every host and service. You can't push to it from here, so when you change the
+      box copy, tell the owner exactly which files changed so the repo can be synced.
+    - **Before editing** a flake file, back it up: `cp f f.bak-pre-<what>-<yyyymmdd>`.
+    - **Build** before switching:
+      `sudo -u dgmneto bash -c 'cd ~/nixos && nix build --no-link path:.#nixosConfigurations.homelab-notebook.config.system.build.toplevel'`
+      Builds are RAM-bound and can take a long time. Never switch to `homelab-notebook-ha-preview`.
+    - **Switch** only through systemd-run (this runs it outside T3's cgroup and gives it a PATH):
+      `sudo systemd-run --wait --collect --unit=nixos-switch -E PATH=/run/wrappers/bin:/run/current-system/sw/bin -p WorkingDirectory=/home/dgmneto/nixos nixos-rebuild switch --flake path:.#homelab-notebook`
+    - `t3code.service` (which runs you) has restartIfChanged=false, so a switch never restarts T3. To
+      restart T3 itself, which ends your turn: `sudo systemd-run --on-active=30 systemctl restart t3code`.
+    - Root login is locked. If a deploy breaks boot, recovery needs the physical console. Be careful with
+      `hardware-configuration.nix`, networking (`lan0`), boot, and users.
+  '';
 in
 {
   users.users.${user} = {
@@ -74,27 +106,35 @@ in
     createHome = true;
     homeMode = "700";
     description = "T3 Code server (coding agents)";
+    extraGroups = [ "wheel" ]; # passwordless sudo (security.sudo.wheelNeedsPassword = false)
   };
+
+  environment.etc."t3code/AGENTS.md".source = agentInstructions;
 
   # `t3`, `claude` and `codex` for interactive use (pairing, login) on the box.
   environment.systemPackages = [ t3server claude-code codex ];
 
-  systemd.tmpfiles.rules = [ "d ${home}/projects 0755 ${user} users -" ];
+  systemd.tmpfiles.rules = [
+    "d ${home}/projects 0755 ${user} users -"
+    "d ${home}/.codex 0755 ${user} users -"
+    "L ${home}/.codex/AGENTS.md - - - - /etc/t3code/AGENTS.md" # L: never replaces an existing file
+  ];
 
   systemd.services.t3code = {
     description = "T3 Code server";
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
+    restartIfChanged = false; # see header: a switch run by an agent must not kill it
     after = [ "network-online.target" "tailscaled.service" ];
-    # What the agents get on PATH.
-    path = with pkgs; [
+    # What the agents get on PATH: sudo (setuid wrappers) and the whole system profile first.
+    path = [ "/run/wrappers" "/run/current-system/sw" ] ++ (with pkgs; [
       claude-code codex bubblewrap # codex sandboxes commands with bwrap
       bashInteractive coreutils findutils gnugrep gnused gawk diffutils patch
       gnutar gzip unzip xz which file procps less
       git gh openssh curl wget jq ripgrep fd tree
       nodejs python3 gnumake gcc
       nix
-    ];
+    ]);
     environment = {
       HOME = home;
       # Nix manages claude-code; its self-updater can't write to the store.
@@ -106,15 +146,21 @@ in
       User = user;
       Group = "users";
       WorkingDirectory = "${home}/projects";
+      # Import the host instructions into Claude's user memory without clobbering the
+      # owner's own notes there.
+      ExecStartPre = pkgs.writeShellScript "t3code-claude-md" ''
+        f=${home}/.claude/CLAUDE.md
+        mkdir -p ${home}/.claude
+        grep -qxF '@/etc/t3code/AGENTS.md' "$f" 2>/dev/null || printf '\n@/etc/t3code/AGENTS.md\n' >> "$f"
+      '';
       ExecStart = "${t3server}/bin/t3 serve --host 0.0.0.0 --port ${toString port} --no-browser ${home}/projects";
       Restart = "on-failure";
       RestartSec = 10;
-      # Share the box fairly with Home Assistant & co. (11.7 GB RAM, 2 cores).
+      # Share the box fairly with Home Assistant & co. (11.7 GB RAM, 2 cores). Nix builds run
+      # in nix-daemon and switches via systemd-run, both outside this cgroup.
       MemoryMax = "4G";
       CPUWeight = 50;
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectSystem = "full";
+      # Deliberately no NoNewPrivileges/ProtectSystem/PrivateTmp: agents have full control.
     };
   };
 

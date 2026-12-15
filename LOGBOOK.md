@@ -4,6 +4,11 @@ Reverse-chronological. Newest entry on top. One entry per task that touches the 
 changed, why, commands run on the server, and the verified outcome. Per-service detail also goes in
 the matching `services/<svc>/LOGBOOK.md`.
 
+## 2026-12-15 — T3 Code agents get full control of homelab-notebook
+At the owner's request: passwordless sudo for `t3code`, unit sandboxing removed, `restartIfChanged = false` (so an agent's own switch can't
+kill it), and host deploy instructions for the agents at `/etc/t3code/AGENTS.md`. Verified root through T3 on Claude and Codex.
+Detail in `services/t3code/LOGBOOK.md`.
+
 ## 2026-12-14 — T3 Code: Codex on the owner's ChatGPT plan, updated to 0.177.4
 Codex installed for the t3code user and logged in via device code (owner approved). Updated from nixpkgs' 0.165 to upstream's latest
 static release 0.177.4. Verified through a T3 thread. Detail in `services/t3code/LOGBOOK.md`.
